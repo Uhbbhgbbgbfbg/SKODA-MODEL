@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.0-H**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.1-I**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.0-H**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -112,6 +112,16 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **Pit** (`#pitb`, P): kapıdan <60 m ve <60 km/s; 4 sn (`t.pit`), hamur seçimi (`#pitm`, sahip olunanlar), sonra lastik 55 °C/%100, yakıt %100, `TK.u` yeniden hesaplanır.
 - **Pedal + G-metre** `hudPG` (`#spd .gm`, yalnız pistte): gaz (beyaz) / fren (kırmızı) çubuğu, G noktası (yanal `t.lg`, boyuna `t.axs`), üstte direksiyon noktası.
 - Duman testi (43 sn): PP 411,53 → RS 456,74 → RS+df8 488,74; MFD/G-metre görünür; pit 4 sn sonra yakıt %100; garaj/trafik geçişinde MFD gizli, hata yok.
+
+### v20.1-I — GT7 Faz 2
+- **Serbest sürüşte tur durumu**: `TK.race=freeRace()` (`free:1`, geri sayım yok). HUD (`R_=t.race&&!t.race.free`), `raceDone` ve `↺` serbest turu yarış saymaz; tur sayımı/hayalet/delta/sektör yine çalışır.
+- **Hayalet**: `R_.rec` her 0,1 sn `(x, t.ry, z, yaw, tur içi mesafe d)`; temiz (cezasız) tur önceki en iyiden hızlıysa `ghSave(k)` → `localStorage['skoda3d_gh_'+CURT+'_'+k]` (k = `lap` / Nürburgring `sud`/`nord`; tur başına tek en iyi). Sıkıştırma `ghEnc`: 0,1 m / 0,01 rad tamsayı farkları (İstanbul turu ~15 KB). Kota dolarsa yalnızca bellek (`GHM`). `ghTick`: eşzamanlı (tur süresiyle) konum + yön interpolasyonu; `ghMesh` oyuncu aracının klonu, malzemeler kopya (mavi-beyaz, şeffaf .38, oyuncuya <4 m'de .08); `ghDrop` leaveTrack'te. 👻 düğmesi `S.ghost`.
+- **Delta** (`#delta`): oyuncunun tur içi mesafesindeki hayalet zamanı (`d` ikili arama) − tur süresi (+ceza); yeşil önde, kırmızı geride, bar ±2 sn.
+- **Sektörler**: `TRK.cps` en ilerideki rotanın noktaları 3'e bölünür (`ceil(N/3)`, `ceil(2N/3)`, tur sonu). `#secp` 2,5 sn: mor = tüm zamanların en iyisi (`S.secb[CURT+'_'+k]`), yeşil = önceki turdan hızlı, kırmızı = yavaş.
+- **Çizgi `LINE`** (`lineBuild`, pist girişinde ve yeni en iyi hayalette): kaynak öncelik hayalet → `TRK.rt` → `TRACKS.cp` Catmull-Rom; 4 m yeniden örnekleme, eğrilik → viraj hızı `vt=√(aLat/κ)` (aLat=9,81·(0,75+0,5·(grip−1))), geriye fren zarfı `vb` (dec = brake·0,75). 3B şerit (`TK.rlm`, vertex renk: kırmızı fren bölgesi, sarı viraj <162 km/s, mavi) yalnız hayalet/rt kaynağında (cp kaba). 〰 düğmesi `S.rline`.
+- **Fren uyarısı** (`brkTick`, 3 karede bir): en yakın çizgi noktası (pencereli arama); hız > `vb` ve önündeki 120 m'deki en düşük `vt`'den hızlıysa yanıp sönen `#brk` "FREN ↓g" (`recGear`: devri redline'ın %55'i üstünde kalan en yüksek vites).
+- **Ceza** (`penalty`, serbest değilse): >1 sn `AUD.off` → +0,5 sn, `-vn>14` duvar → +1,0 sn (1,5 sn bekleme); tur süresine eklenir, tur kirli (hayalet/rekor yok), `#penm`. **Temiz yarış**: `R_.clean` → `raceDone` ödülü ×1,5 + altın rozet; kirli yarışta rekor yazılmaz.
+- Duman testi (37 sn, ışınlamalı `raceTick`): 1. tur hayalet + çizgi kaynağı `ghost`; 2. turda delta, S1–S3 renk/fark; pist limiti cezası; fren kutusu; temiz yarış rozeti.
 
 ## Yükleme ve bellek
 
