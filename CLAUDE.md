@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.6-G**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.0-H**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.6-G**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -100,6 +100,18 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **smoothRoad**: kenar köşeleri yalnız kenar komşularıyla (1D, kenar boyunca) yumuşar (`BC/BA` CSR), iç köşeler normal; 36 Taubin turu, kayma ±0,25 m.
 - **Asfalt lastik sesi**: beyaz gürültü → WaveShaper (tanh 2,4) → bant 700–1150 Hz (Q 2,6) + 1550–1900 Hz (Q 3,4, ×0,5) → düzensiz genlik (kahverengi gürültü 22 Hz alçak geçiren, derinlik 0,4) → `ETG`; seviye `slip·0,2`. Islık/FM yok. Kum/çakıl (`ETGR`) aynen.
 - **Yol dışı (`blk`, tüm pistler)**: `t.ofs` (6/s süzülmüş 0..1): ivme ×(1−0,42·ofs), ek direnç `ofs·(0,8+0,035·|v|)` km/s/s, üst hız `min(top·0,58, 125)`'e yumuşak iner, yanal tutuş ×(1−0,3·ofs). Duman testi: 4 sn tam gaz asfalt 48 / çim 24 km/s.
+
+### v20.0-H — GT7 Faz 1
+- **Kurulum katmanı**: `st()` değişmedi (Trafik Modu aynen). Pistte `TK.u = applySet(st(...), getSet(o))`; `getSet(o)` → `S.own[id].set` (varsayılanlar `SETDEF`: `tire, tires[], fd, df, susp, low, bb, tcs, abs, fm`). `newGX` dişliyi `u.top`'tan türettiği için son hız ayarı vitesle otomatik uyumlu.
+- **Lastikler `TIRES`**: CS 1,00 (stok) · SS 1,10 · RH 1,20 · RM 1,28 · RS 1,36 · IM 1,04 (tutuş çarpanı `g`, aşınma `w`, fiyat `pr`). Hava durumu yok; IM yalnızca seçenek.
+- **applySet**: grip×g×(1+.012·low); top×(1+.08·fd/5)×(1−.035·df/10); acc×(1−.1·fd/5); brake×(.92+.08g); `df`, `rollK`, `pitchK` (süspansiyon/alçaltma → `t.lr`/`t.pa`); `pp`.
+- **PP `ppOf(u)`** = cl(260 + 420·(hp/kg)^0,6 + 130·(grip−.8) + brake/2 + 40·df, 300, 999). Garajda `ppBadge` (Performans üstü); kaydırıcı değişince `#ppv` yeniden hesaplanır.
+- **Garaj paneli** `setUI` (`⚙ Araç Kurulumu`, `SETOPEN`): lastik satın al/tak (`tire:XX`), kaydırıcılar `data-s` (`#menu.oninput`, ui yeniden çizilmez), `S.wear` (aşınma/yakıt açık-kapalı, varsayılan açık).
+- **updTrack**: `gm_` = 4 lastiğin sıcaklık (ideal 70–105 °C) × aşınma (<%40'ta düşer) ortalaması → yanal tutuş (`kk`) ve fren. `dfB` hızla artan aero tutuşu. TCS (`tcsK=[1,.75,.55,.4,.25,.12]`): 0'da gazla yanal tutuş kaybı (patinaj/kayma), yükseldikçe bastırılır ve güç hafif kesilir. ABS kapalı: sert frende (>0,8, >20 km/s) fren ×0,86, direksiyon ×0,4. Fren dengesi: ön → frende dönüş azalır, arka → frende ek dönüş + arka tutuş kaybı. Yakıt haritası 1..6: güç ×(1−.035·(fm−1)), tüketim ×(1−.12·(fm−1)). Yakıt biterse ivme ×0,3 ve 80 km/s sınırı. `t.th/t.bk/t.lg` HUD için.
+- **MFD** (`#mfd`, M tuşu / 📟): sekme 0 Asistan (TCS, ABS, fren dengesi, yakıt haritası), 1 Lastik/Yakıt (4 kutu: mavi <60, yeşil ≤105, turuncu ≤120, kırmızı; aşınma <%30 kırmızı çerçeve; yakıt % + `fuse/fdist` ile kalan tur), 2 gizli. `mfdTick` her 10 karede.
+- **Pit** (`#pitb`, P): kapıdan <60 m ve <60 km/s; 4 sn (`t.pit`), hamur seçimi (`#pitm`, sahip olunanlar), sonra lastik 55 °C/%100, yakıt %100, `TK.u` yeniden hesaplanır.
+- **Pedal + G-metre** `hudPG` (`#spd .gm`, yalnız pistte): gaz (beyaz) / fren (kırmızı) çubuğu, G noktası (yanal `t.lg`, boyuna `t.axs`), üstte direksiyon noktası.
+- Duman testi (43 sn): PP 411,53 → RS 456,74 → RS+df8 488,74; MFD/G-metre görünür; pit 4 sn sonra yakıt %100; garaj/trafik geçişinde MFD gizli, hata yok.
 
 ## Yükleme ve bellek
 
