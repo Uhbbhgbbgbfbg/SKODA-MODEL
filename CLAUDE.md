@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v21.1-M**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v22.0-N**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v21.1-M**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -150,6 +150,13 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **Günlük maraton** `marAdd(m)` (pistte `updTrack` `dd`, trafikte `PL[0]` `g.dist`): `S.mar` (gün değişince `S.mard` ile sıfırlanır), 42 195 m'de `S.tix++`. Garajda parlayan "🎟 Rulet Bileti Aç" → `rulOpen()`: 5 dilimli çark (`#rul`, CSS rotate 4 sn), ağırlıklı ödül: 30k/75k/özel (sahip olunmayan lastik ya da bir sonraki parça kademesi)/250k/1M.
 - **GT Auto** `o.va={sp,hl,st}` (`vaUI`, `VAOPEN`, menü `vasp/vahl/vast`): `vaApply(g,c,va,col)` aracın üstüne ışın atarak (cam/şeffaf atlanır) kanat (lip / karbon GT kanat) ve çift şerit (kontrast renk, polygonOffset) üretir; grup `matrix = inverse(g.matrixWorld)` ile araca bağlı. Garaj (`showCar`), pist (`goTrack`), trafik oyuncusu. Far rengi `HLC` → gece spot + ön parıltı.
 - **Tur özeti** `lapTbl(laps)`: `raceTick` her adım `R_.vmx`, tur sonunda `lap.vmax`; tablo tur/süre/V.max/ortalama (len/süre), en iyi tur mor. `raceDone` ve `aiDone` sonuçlarında.
+### v22.0-N — GT7 Showroom garaj (`tools/patch_v220.py`; yarış/pist/trafik fiziğine dokunulmadı)
+- **Sahne** `shBuild(WS[0])` (WS oluşturulduktan hemen sonra; yalnız THREE/ren kullanır, sonradan tanımlanan `let/const`'lara dokunmaz): eski `plat`/yeşil `ring` sahneye eklenmez. `WS[0].stage` içine: yansıtıcı antrasit zemin (r 24, metalness .35, roughness .18, opacity .84, envMapIntensity .3), buz mavisi ışık halkası (Torus r 3,3, renk >1 → bloom) + soluk bant, radyal yumuşak gölge düzlemi (`shCar` araç ölçüsüne göre ölçekler), kavisli galeri duvarı (silindir r 24, BackSide), tavan, 14 sütun + LED şerit, 3 tavan softbox (MeshBasic 2,3). Stüdyo PMREM `w.shEnv` (softbox'lar 7, yan şeritler 4,5, sigma .008). `loopBody` sonunda her kare: garajda `sc.environment=shEnv`, değilse `env0g` (trafik/oyun ortamı aynen); `body.gar` sınıfı.
+- **Yansıma**: `shCar()` (`showCar` sonunda) `pvm.clone(true)` ×(y −1) zeminin altına (skinned mesh varsa yok); şeffaf zemin üstünden görünür.
+- **Kamera** `shCam` (garaj dalında, `ang` yerine): bölüm `shSec()` (0,25 sn'de bir; `#menu` scrollTop+60 üstündeki son `h3`: Renk/plaka → `rear`, Motor/Şanzıman/Tuning → `front`, diğer/Mağaza → `gen`), ön ayarlar `SHP` (gen a 2,45 h 1,45 d 7,8 sinematik drift 0,07 rad/sn; rear a .62; front a 3,62 h .7), açı/yükseklik/mesafe `_ek(dt·2,2)` sönümlü; dikeyde (aspect<1) mesafe ×(1,1/aspect)^.7. **360°**: tuval `pointer` sürükleme yaw/pitch (`SHC.oy/op`), tekerlek/iki parmak `SHC.od`; 4 sn etkileşimsizlikten sonra ofsetler sönümlenir. **Çerçeve**: `shView` `cam.setViewOffset` (masaüstü menü genişliği/2 sola, mobil `Hh·.28` yukarı; İncele'de 0), çizimden sonra `clearViewOffset` (trafik kamerası etkilenmez).
+- **Dock** `#gdock` (sol alt; mobilde çekmecenin üstünde): 👁 İncele (`body.insp` → menü kayar; toGarage kaldırır), 💡 Farlar (`GH`: `glowMk/fxMk` stage'e geç kurulur, SpotLight stage içinde, `HLC` GT Auto far rengi, stop parlaklığı), 🔊 Gaz Ver (`garRev`: eski egzoz sesi + 1,35 sn titreşim + 3 backfire `popSnd`; menüdeki 🔊 düğmesi de bunu çağırır).
+- **#menu cam panel**: `rgba(12,16,28,.72)` + blur 14 px, masaüstünde 14 px boşluklu yuvarlak yüzen panel, mobilde %56 alt çekmece (tutamak çizgisi); menü içinde koyu tema değişkenleri (`--tx/--mu/--ln/--bg`), seçili düğme mavi.
+- Değişken adı notu: `GC` oyunda zemin önbelleği olarak var; garaj kamerası durumu `SHC`, ön ayarlar `SHP`.
 
 ## Yükleme ve bellek
 
