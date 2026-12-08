@@ -82,7 +82,7 @@ body{height:100dvh}
 <div id="over"></div>
 <div id="ld2" style="display:none"><div><h2><span id="ld2t">Nürburgring</span> Haritası İndiriliyor... <b id="ld2p">%0</b></h2><div class="lbar"><i id="ld2b"></i></div><p id="ld2n"></p><button id="ld2r" class="fbtn" style="display:none">↻ Tekrar dene</button> <button id="ld2c" class="fbtn">← Garaja dön</button></div></div><div id="dv"></div>
 <div id="menu" style="display:none"></div>
-<div id="ld"><div><h2>Skoda Modelleri Yükleniyor... <b id="ldp">%0</b></h2><div class="lbar"><i id="ldb"></i></div><p style="font-size:11px;opacity:.6;margin:0 0 6px">sürüm 19.2-C</p><p id="ldn">14 gerçek 3D model indiriliyor</p></div></div>
+<div id="ld"><div><h2>Skoda Modelleri Yükleniyor... <b id="ldp">%0</b></h2><div class="lbar"><i id="ldb"></i></div><p style="font-size:11px;opacity:.6;margin:0 0 6px">sürüm 19.3-D</p><p id="ldn">14 gerçek 3D model indiriliyor</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
@@ -400,16 +400,15 @@ const validGLB=b=>{try{if(!b||b.byteLength<20)return false;const d=new DataView(
 async function getBuf(url,onP,sig){let ch=null;
  try{if(self.caches){ch=await caches.open('skoda-glb-v1');const h=await ch.match(url);if(h){const b=await h.arrayBuffer();if(validGLB(b)){onP(1);return b}await ch.delete(url)}}}catch(e){ch=null}
  const r=await fetch(url+'?t='+Date.now(),{mode:'cors',credentials:'omit',signal:sig});if(!r.ok)throw new Error('HTTP '+r.status);
- const tot=+r.headers.get('content-length')||0;let buf;
+ const tot=+r.headers.get('content-length')||0;let buf;const cp=ch?ch.put(url,r.clone()).then(()=>1,()=>0):null; // akış ikiye ayrılır: biri belleğe, biri doğrudan önbelleğe (kopya yok)
  if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let ld=0;for(;;){const q=await rd.read();if(q.done)break;parts.push(q.value);ld+=q.value.length;onP(tot>0?Math.min(.99,ld/tot):ld/(ld+3e6)*.9)}
   const u=new Uint8Array(ld);let o=0;parts.forEach(x=>{u.set(x,o);o+=x.length});parts.length=0;buf=u.buffer}else buf=await r.arrayBuffer();
- if(!validGLB(buf))throw new Error('bozuk/eksik dosya');
- try{if(ch&&buf.byteLength<=60e6)await ch.put(url,new Response(buf.slice(0)))}catch(e){} // 60 MB üstü: bellekte ikinci kopya + önbellek yazımı atlanır (RAM taşmasını önler) // doğrulanmış dosya önbelleğe: sonraki açılış anında
+ if(!validGLB(buf)){if(cp)cp.then(()=>ch.delete(url)).catch(()=>{});throw new Error('bozuk/eksik dosya')} // bozuk indirme önbellekte kalmaz (okurken de validGLB ile denetlenir)
  return buf}
 // Depodaki gerçek .glb adlarını GitHub'dan bir kez okur (dosya adı uyuşmazlığı teşhisi/çözümü)
 let TREE=null;function repoFiles(){return TREE||(TREE=fetch('https://api.github.com/repos/Uhbbhgbbgbfbg/SKODA-MODEL/git/trees/main?recursive=1').then(r=>r.ok?r.json():Promise.reject(new Error('API '+r.status))).then(j=>(j.tree||[]).filter(x=>/\.glb$/i.test(x.path)).map(x=>x.path)).catch(()=>[]))}
 const nk=n=>{try{n=decodeURIComponent(n)}catch(e){}return n.split('/').pop().toLowerCase().replace(/\.glb$/,'').replace(/[^a-z0-9]/g,'')};
-async function fetchGLB(id,onP){return fetchNamed(CARS[id].glb.slice(RAW.length),onP)}
+async function fetchGLB(id,onP,sig){return fetchNamed(CARS[id].glb.slice(RAW.length),onP,sig)}
 async function fetchNamed(nm,onP,sig){const vs=nm.indexOf('%')>=0?[nm,nm.replace(/%/g,'%25')]:[nm],errs=[];
  const tryAll=async list=>{for(const base of mirList())for(const f of list){if(sig&&sig.aborted)throw new Error('iptal');try{return await getBuf(base+f,onP,sig)}catch(e){errs.push(base.split('/')[2]+' → '+String(e&&e.message||e))}}return null};
  let b=await tryAll(vs);if(b)return b;
@@ -422,9 +421,12 @@ function lateUp(id){try{if(STARTED&&mode=='garage'&&pv==id){use(WS[0]);ui();show
 const BG={n:0,t:Object.keys(CARS).length,f:0};
 async function preload(){const ids=Object.keys(CARS).sort((a,b)=>(b==S.sel)-(a==S.sel)),pr={};let n=0;
  const ui_=()=>{const f=ids.reduce((a,i)=>a+(pr[i]||0),0)/ids.length,p=$('#ldp'),b=$('#ldb'),t=$('#ldn');if(p)p.textContent='%'+Math.round(f*100);if(b)b.style.width=f*100+'%';if(t)t.textContent=n+'/'+ids.length+' model hazır'+(FAILN?' · '+FAILN+' yedek':'');BG.n=n;BG.f=f;const e=$('#bgl');if(e)e.textContent='⬇ Modeller arkada iniyor: '+n+'/'+ids.length+' (%'+Math.round(f*100)+')'};
- const one=async id=>{let m=null;for(let t=0;t<2&&!m;t++){try{const buf=await fetchGLB(id,v=>{pr[id]=v*.9;ui_()});pr[id]=.92;ui_();while(mode=='game'||mode=='track')await new Promise(r=>setTimeout(r,600));m=await parseGLB(buf,id);delete FAIL[id]}catch(e){FAIL[id]=String(e&&e.message||e);console.warn('GLB',id,FAIL[id]);if(t==0)await new Promise(r=>setTimeout(r,800))}}
+ const idle=()=>STARTED&&mode=='garage'&&!document.hidden&&!(typeof TRK!=='undefined'&&TRK.busy),wait=async()=>{while(!idle())await new Promise(r=>setTimeout(r,500))};
+ const one=async id=>{const bg=id!=S.sel;let m=null;for(let t=0;t<2&&!m;){if(bg)await wait();const ctl=bg?new AbortController():null,wd=ctl?setInterval(()=>{if(!idle())ctl.abort()},250):0; // arka plan: garajdan çıkılınca indirme iptal, garaja dönünce baştan
+  try{const buf=await fetchGLB(id,v=>{pr[id]=v*.9;ui_()},ctl&&ctl.signal);clearInterval(wd);pr[id]=.92;ui_();if(bg)await wait();m=await parseGLB(buf,id);delete FAIL[id]}
+  catch(e){clearInterval(wd);if(ctl&&ctl.signal.aborted){pr[id]=0;continue}t++;FAIL[id]=String(e&&e.message||e);console.warn('GLB',id,FAIL[id]);if(t==1)await new Promise(r=>setTimeout(r,800))}}
   MODELS[id]=m||null;if(!m)FAILN++;pr[id]=1;n++;ui_();if(id==S.sel)finishLoad();lateUp(id)};
- ui_();for(const id of ids){await one(id)}} // tam sıralı: bir model bitmeden (başarı/hata) sonrakine geçilmez
+ ui_();await one(ids[0]);for(const id of ids.slice(1)){await one(id)}} // seçili araç önce (garaj hemen açılır), diğerleri garajda boşta; tam sıralı: bir model bitmeden (başarı/hata) sonrakine geçilmez
 let STARTED=0;
 function finishLoad(){const l=$('#ld');if(l)l.style.setProperty('display','none','important');if(STARTED)return;STARTED=1;try{toGarage()}catch(e){console.error('toGarage',e)}}
 // ===== Kamyon ve otobüs (trafik çeşitliliği) =====
@@ -505,7 +507,8 @@ function mkW(i){const sc_=new THREE.Scene();sc_.background=new THREE.Color(0x9db
 const WS=[mkW(0),mkW(1)];use(WS[0]);
 const TMS={uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec3 c=texture2D(tDiffuse,v).rgb*.9;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.3);c=clamp((c-.5)*1.1+.5,0.,1.);c=pow(c,vec3(1./2.2));c*=1.-.4*pow(length(v-.5)*1.2,2.);gl_FragColor=vec4(c,1.);}'};
-try{const rt=new THREE.WebGLMultisampleRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,format:THREE.RGBAFormat});rt.samples=4;comp=new THREE.EffectComposer(ren,rt);comp.setPixelRatio(PXR);
+const COARSE=matchMedia('(pointer:coarse)').matches;let CMPON=!COARSE; // mobil: composer (4x MSAA + HalfFloat + Bloom) yok, doğrudan ren.render
+if(!COARSE)try{const rt=new THREE.WebGLMultisampleRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,format:THREE.RGBAFormat});rt.samples=4;comp=new THREE.EffectComposer(ren,rt);comp.setPixelRatio(PXR);
  comp.addPass(new THREE.RenderPass(WS[0].sc,WS[0].cam));{const bp_=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/4,innerHeight/4),.3,.4,1.05),os_=bp_.setSize.bind(bp_);bp_.setSize=(w,h)=>os_(Math.max(2,w>>1),Math.max(2,h>>1));comp.addPass(bp_)} // bloom çeyrek çözünürlük
  comp.addPass(new THREE.ShaderPass(TMS));comp.setSize(innerWidth,innerHeight)}catch(e){comp=null}
 // ===== Ses =====
@@ -641,7 +644,7 @@ function showCar(){deepDispose(pvm);pvm=null;const o=S.own[pv],col=COLS[o?o.col:
  if(m){stage.add(m);pvm=m}}
 function bar(l,v,f,t){return`<div class="bar"><span>${l}</span><i><s style="width:${cl(f,.04,1)*100}%"></s></i><b>${t}</b></div>`}
 function sbars(id,u,e,gi){const s=st(id,u,e,gi);return bar('Güç',0,s.hp/1100,s.hp+' HP')+bar('Ağırlık',0,1-(s.kg-900)/1100,Math.round(s.kg)+' kg')+bar('Maks hız',0,s.top/460,Math.round(s.top)+' km/s')+bar('0-100',0,1-s.t100/16,s.t100.toFixed(1)+' sn')+bar('Yol tutuş',0,s.grip/1.6,Math.round(s.grip/1.6*100)+'/100')+bar('Fren',0,s.brake/80,Math.round(s.brake))}
-function ui(){const m=$('#menu'),o=S.own[S.sel],es_=document.querySelector('#engl'),est_=es_?es_.scrollTop:0,pts_={},gs_=document.querySelector('#gbl'),gst_=gs_?gs_.scrollTop:0;document.querySelectorAll('.ptl').forEach(e=>pts_[e.id]=e.scrollTop);let h=`<div class="top"><span>Skoda Kariyer <small style="font-size:10px;color:var(--mu)">v19.2-C</small></span><span class="money">${fmt(S.money)} ₺</span></div>
+function ui(){const m=$('#menu'),o=S.own[S.sel],es_=document.querySelector('#engl'),est_=es_?es_.scrollTop:0,pts_={},gs_=document.querySelector('#gbl'),gst_=gs_?gs_.scrollTop:0;document.querySelectorAll('.ptl').forEach(e=>pts_[e.id]=e.scrollTop);let h=`<div class="top"><span>Skoda Kariyer <small style="font-size:10px;color:var(--mu)">v19.3-D</small></span><span class="money">${fmt(S.money)} ₺</span></div>
 <div class="tabs"><button data-a="tab:g" class="${tab=='g'?'on':''}">Garajım</button><button data-a="tab:s" class="${tab=='s'?'on':''}">Mağaza</button></div>${modeUI()}`;
  if(tab=='g'){h+=ctlUI()+'<h3>Arabalarım</h3>'+Object.keys(S.own).map(id=>`<div class="car ${id==S.sel?'on':''}" data-a="sel:${id}"><span>${CARS[id].n}</span><small>${Object.values(S.own[id].up).reduce((a,b)=>a+b,0)} yükseltme</small></div>`).join('');
   h+=`<h3>Renk</h3><div id="sw">${COLS.map((c,i)=>`<b data-a="col:${i}" class="${i==o.col?'on':''}" style="background:${c}"></b>`).join('')}</div><h3>App plaka</h3><input id="pl" maxlength="9" value="${o.plate}">
@@ -1120,6 +1123,34 @@ function routeUpd(t,dt){const T_=TRK,L=T_.rls;if(!L||!L.length||!T_.rgrid||!t.ra
  {const i2=(ri+1)%n,tx=r.x[i2]-r.x[ri],tz=r.z[i2]-r.z[ri],tl=Math.hypot(tx,tz)||1,fx=-Math.sin(t.yaw),fz=-Math.cos(t.yaw),dt_=(tx*fx+tz*fz)/tl;
   if(t.sp>7&&dt_<-.2&&bd<4900)T_.rww+=dt*(dt_<-.6?1.4:1);else if(T_.rww>0)T_.rww=Math.max(0,T_.rww-dt*3);if(T_.rww>.55){bigMsg('⚠ TERS YÖN!',1300);try{beep(520,.25,.08)}catch(e){}T_.rww=-1.4}}}
 function _bar(b,ox,oy,oz,dx,dz,len){if(Math.abs(oy-b.y)>4)return;const ex=b.x2-b.x1,ez=b.z2-b.z1,den=dx*ez-dz*ex;if(den>-1e-9&&den<1e-9)return;const wx=b.x1-ox,wz=b.z1-oz,t=(wx*ez-wz*ex)/den,s=(wx*dz-wz*dx)/den;if(t<=0||t>len||t>=_wbt||s<0||s>1)return;_wbt=t;_wnx=b.nx;_wnz=b.nz}
+// Aynı malzemeyi paylaşan statik görsel mesh'ler (malzeme × ~ext/3 hücre) tek BufferGeometry'de birleşir: draw-call binlerden ~100'e.
+// Çarpışma dizini (TRK.meshes: W/ix kopyaları) etkilenmez; m.o JS nesnesi olarak kalır (malzeme/ad/anc okunur) ama sahneden çıkar.
+const EMPTYG=new THREE.BufferGeometry();
+function mergeStatic(root){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),bb=new THREE.Box3().setFromObject(root),CS=Math.max(600,TRK.ext/3),G=new Map(),list=[];
+ root.traverse(o=>{if(o.isMesh)list.push(o)});const before=list.length;
+ const arr=a=>a.isInterleavedBufferAttribute?a.data.array:a.array;
+ for(const o of list){const g=o.geometry,m=o.material;if(!g||!m||Array.isArray(m)||m.transparent||o.isSkinnedMesh||o.isInstancedMesh||!meshVisible(o)||!g.attributes.position)continue;
+  if(g.morphAttributes&&Object.keys(g.morphAttributes).length)continue;if(g.drawRange&&(g.drawRange.start>0||g.drawRange.count!==Infinity))continue;
+  let ok=true;const sig=[];for(const k in g.attributes){const a=g.attributes[k];if(a.normalized&&!(arr(a) instanceof Float32Array)){ok=false;break}sig.push(k+a.itemSize)}if(!ok)continue;
+  if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);
+  const key=m.uuid+'|'+sig.sort().join()+'|'+(o.receiveShadow?1:0)+(o.castShadow?1:0)+'|'+Math.floor((c.x-bb.min.x)/CS)+','+Math.floor((c.z-bb.min.z)/CS);
+  let q=G.get(key);if(!q)G.set(key,q={m,o:[],rs:o.receiveShadow,cs:o.castShadow,sig:Object.keys(g.attributes).sort()});q.o.push(o)}
+ const grp=new THREE.Group();grp.name='merged';grp.matrixAutoUpdate=false;let nm=0,ng=0;const M4=new THREE.Matrix4(),N3=new THREE.Matrix3(),v=new THREE.Vector3();
+ for(const q of G.values()){if(q.o.length<2)continue;let V=0,I=0;for(const o of q.o){const g=o.geometry;V+=g.attributes.position.count;I+=g.index?g.index.count:g.attributes.position.count}
+  const out={};for(const k of q.sig){const a=q.o[0].geometry.attributes[k];out[k]={n:a.itemSize,a:new Float32Array(V*a.itemSize)}}
+  const IX=V>65535?new Uint32Array(I):new Uint16Array(I);let vo=0,io=0;
+  for(const o of q.o){const g=o.geometry,P=g.attributes.position,n=P.count;M4.multiplyMatrices(inv,o.matrixWorld);N3.getNormalMatrix(M4);
+   for(const k of q.sig){const a=g.attributes[k],D=out[k].a,s_=a.itemSize;
+    if(k==='position'){for(let i=0;i<n;i++){v.fromBufferAttribute(a,i).applyMatrix4(M4);D[(vo+i)*3]=v.x;D[(vo+i)*3+1]=v.y;D[(vo+i)*3+2]=v.z}}
+    else if(k==='normal'){for(let i=0;i<n;i++){v.fromBufferAttribute(a,i).applyMatrix3(N3).normalize();D[(vo+i)*3]=v.x;D[(vo+i)*3+1]=v.y;D[(vo+i)*3+2]=v.z}}
+    else if(k==='tangent'&&s_===4){for(let i=0;i<n;i++){v.set(a.getX(i),a.getY(i),a.getZ(i)).transformDirection(M4);const j=(vo+i)*4;D[j]=v.x;D[j+1]=v.y;D[j+2]=v.z;D[j+3]=a.getW(i)}}
+    else for(let i=0;i<n;i++){const j=(vo+i)*s_;D[j]=a.getX(i);if(s_>1)D[j+1]=a.getY(i);if(s_>2)D[j+2]=a.getZ(i);if(s_>3)D[j+3]=a.getW(i)}}
+   if(g.index){const s0=g.index;for(let i=0;i<s0.count;i++)IX[io+i]=s0.getX(i)+vo;io+=s0.count}else{for(let i=0;i<n;i++)IX[io+i]=vo+i;io+=n}
+   vo+=n;if(o.parent)o.parent.remove(o);try{g.dispose()}catch(e){}o.geometry=EMPTYG;o.userData.mg=1;nm++}
+  const mg=new THREE.BufferGeometry();for(const k of q.sig)mg.setAttribute(k,new THREE.BufferAttribute(out[k].a,out[k].n));mg.setIndex(new THREE.BufferAttribute(IX,1));mg.computeBoundingSphere();mg.computeBoundingBox();
+  const me=new THREE.Mesh(mg,q.m);me.receiveShadow=q.rs;me.castShadow=q.cs;me.frustumCulled=true;me.matrixAutoUpdate=false;me.updateMatrix();me.name='mg'+ng;grp.add(me);ng++}
+ root.add(grp);grp.updateMatrixWorld(true);if(TRK.cull)TRK.cull=TRK.cull.filter(c=>!c.o.userData.mg);
+ let after=0;root.traverse(o=>{if(o.isMesh&&o.visible)after++});TRK.dc={before,after,merged:nm,groups:ng};return TRK.dc}
 async function warmTex(root,setP){const seen=new Set(),L=[];root.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m)for(const k of['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap']){const tx=m[k];if(tx&&!seen.has(tx)){seen.add(tx);L.push(tx)}}})});
  for(let i=0;i<L.length;i++){try{ren.initTexture(L[i])}catch(e){}if(i%3==2){setP(.96+.03*i/L.length,'Dokular ekran kartına yükleniyor... '+(i+1)+'/'+L.length);await new Promise(r=>setTimeout(r,0))}}}
 // Le Mans/Spa: yalnızca gerçek çit/ağaç/çalı dokuları kesme alfaya çevrilir; gölge/izi/çizgi/şeffaf katmanlar asla opak yapılmaz (siyah yama önlenir)
@@ -1136,7 +1167,7 @@ async function loadTrack(){const sig=TRK.ctl.signal,P=$('#ld2p'),B=$('#ld2b'),N=
  let buf=null,lastErr=null;for(const nm of names){chk();try{buf=await fetchNamed(nm,v=>setP(v*.6,'Harita indiriliyor... %'+Math.round(v*100)),sig);break}catch(e){lastErr=e;if(TRK.cancel)throw e}}
  if(!buf)throw lastErr||new Error('harita bulunamadı');chk();
  try{if(self.caches){const ch=await caches.open('skoda-glb-v1');for(const q of await ch.keys())if(/nurburgring_gp_2016|1975.*nordschleife/i.test(q.url))await ch.delete(q)}}catch(e){} // eski haritanın önbelleğini temizle
- setP(.6,'Harita çözümleniyor (birkaç saniye sürebilir)...');await new Promise(r=>setTimeout(r,60));
+ setP(.6,'Harita çözümleniyor (birkaç saniye sürebilir)...');await yieldUI();
  const scene=await new Promise((res,rej)=>{try{ld0.parse(buf,'',gl=>res(gl.scene),e=>rej(e&&e.message?e:new Error('GLB çözülemedi')))}catch(e){rej(e)}});buf=null;chk(); // ham dosya belleği hemen serbest
  const root=new THREE.Group();root.add(scene);if(C_.anc)tagAnc(root);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root),ext=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);
  root.updateMatrixWorld(true);TRK.ext=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);
@@ -1147,7 +1178,7 @@ async function loadTrack(){const sig=TRK.ctl.signal,P=$('#ld2p'),B=$('#ld2b'),N=
  setP(.7,'Pist yüzeyi hazırlanıyor...');await buildIndex(root,f=>{chk();setP(.62+f*.2,'Pist yüzeyi ve duvarlar dizinleniyor... %'+Math.round(f*100))});chk();
  await finishTrack(root,setP);chk();
  setP(.92,'Rota çıkarılıyor...');await yieldUI();try{if(TRACKS[CURT].route)await buildRoute(setP);else TRK.rt=null}catch(e){console.log('rota',e);TRK.rt=null}chk();
- setP(.96,'Dokular ekran kartına yükleniyor...');await warmTex(root,setP);chk();buildCull();
+ buildCull();if(TRACKS[CURT].light){setP(.96,'Çizim çağrıları birleştiriliyor...');await yieldUI();try{const r_=mergeStatic(root);console.log('Pist: birleştirme',r_)}catch(e){console.log('birleştirme',e)}chk()} // warmTex yok: dokular ihtiyaç anında yüklenir
  TRK.root=root;console.log(TRACKS[CURT].n+': boyut',Math.round(TRK.ext),'m (ölçek',TRK.scale,'), aday başlangıç',TRK.spawns.length)}
 $('#ld2c').onclick=()=>{TRK.cancel=1;try{TRK.ctl&&TRK.ctl.abort()}catch(e){}$('#ld2').style.display='none';TRK.busy=0};
 $('#ld2r').onclick=()=>startTrack();
@@ -1223,18 +1254,18 @@ function goTrack(){snd();clearG();PL=[];G=null;T=null;eng(0);const o=S.own[S.sel
  if(TK){try{deepDispose(TK.car)}catch(e){}}
  {const lt_=!!TRACKS[CURT].light;w.sun.shadow.bias=lt_?-.0008:-.0004;w.sun.shadow.normalBias=lt_?.08:.05;w.cam.near=lt_?1.2:.6;w.sun.intensity=lt_?1.15:1.05;w.sc.traverse(o=>{if(o.isHemisphereLight){o.intensity=lt_?.6:.55;o.groundColor.setHex(lt_?0x7a7d82:0x5a5d62)}})}{const ex_=isFinite(TRK.ext)&&TRK.ext>200?TRK.ext:6000,fr=Math.min(9000,Math.max(3500,ex_*.9));w.cam.far=fr;w.cam.updateProjectionMatrix();w.sc.fog.far=fr*.95;w.sc.fog.near=Math.min(Math.max(1200,ex_*.35),fr*.55);} // sis başlangıcı HER ZAMAN bitişinden küçük (aksi halde ekran tamamen açık mavi olur) // harita tamamen görünsün
  PXR=Math.min(1.25,PXM());ren.setPixelRatio(PXR);if(comp)comp.setPixelRatio(PXR);rs(); // pist modunda daha keskin görüntü
- if(!w.under){const cx=TRK.minX+TRK.nx*TRK.cs/2,cz=TRK.minZ+TRK.nz*TRK.cs/2,pl=new THREE.Mesh(new THREE.PlaneGeometry(TRK.ext*4,TRK.ext*4),new THREE.MeshBasicMaterial({color:0x3a4630}));pl.rotation.x=-Math.PI/2;pl.position.set(cx,TRK.minY-3,cz);pl.frustumCulled=false;w.sc.add(pl);w.under=pl} // kenarlardan harita altı görünmesin
+ if(!w.under){const cx=TRK.minX+TRK.nx*TRK.cs/2,cz=TRK.minZ+TRK.nz*TRK.cs/2,pl=new THREE.Mesh(new THREE.PlaneGeometry(TRK.ext*4,TRK.ext*4),new THREE.MeshBasicMaterial({color:0x3a4630}));pl.rotation.x=-Math.PI/2;pl.position.set(cx,TRK.minY-3,cz);pl.frustumCulled=false;pl.matrixAutoUpdate=false;pl.updateMatrix();w.sc.add(pl);w.under=pl} // kenarlardan harita altı görünmesin
  w.stage.visible=false;while(w.stage.children.length)w.stage.remove(w.stage.children[0]); // garaj platformu / yeşil halka pist sahnesinde YOK
  if(TRK.root&&!TRK.root.parent)w.sc.add(TRK.root);
  const car=mkCar(c,COLS[o.col],o.plate.trim()||'APP',0,o.up);w.sc.add(car);
  TK={on:1,c,u:st(S.sel,o.up,o.eng,o.gb),car,cam:w.cam,look:new THREE.Vector3(),x:0,y:0,z:0,vx:0,vz:0,vy:0,yaw:0,sp:0,psp:0,st:0,pt:0,rt:0,pa:0,t:0,dist:0,mx:0,score:0,stuck:0,bc:0,air:0};TK.gx=newGX(TK.u,0);EX=TK.gx;try{if(TRK.smk&&TRK.smk.grp.parent)TRK.smk.grp.parent.remove(TRK.smk.grp);TK.smk=TRK.smk=mkSmoke(w.sc)}catch(e){console.log('duman',e)}
  if(TRM!='free'||TTRUN){TRK.si=0;TRK.auto=false;TK.race=newRace()}placeStart(TRK.si);{const t_=TK,yy=t_.yaw;TRK.gate={x:t_.x,z:t_.z,fx:-Math.sin(yy),fz:-Math.cos(yy),rx:Math.cos(yy),rz:-Math.sin(yy)}}
  try{setupRoute()}catch(e){console.log('rota kurulumu',e);TRK.bars=[]}
- try{ren.compile(w.sc,w.cam)}catch(e){}mode='track';$('#menu').style.display='none';$('#over').style.display='none';$('#dv').style.display='none';
+ try{ren.compile(w.sc,w.cam)}catch(e){}ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;w.shs=null;mode='track';$('#menu').style.display='none';$('#over').style.display='none';$('#dv').style.display='none';
  HUDS.forEach((h,i)=>{h.style.display=i?'none':'block';h.style.right='auto';h.style.left='0';h.style.width='100%';h.classList.remove('half')});
  const h=HUDS[0],a=h.querySelector('#tl small'),b=h.querySelector('#tr small');if(a)a.textContent=TK.race?'SÜRE':'PUAN';if(b)b.textContent='EN YÜKSEK HIZ';h.querySelector('#bl').style.display='none';$('#tbar').style.display='flex';buildMM();try{drawRouteMM()}catch(e){}$('#tmap').style.display='block';
  $('#tch').style.display=matchMedia('(pointer:coarse)').matches?'flex':'none';eng(1,exv(o.up),o.eng);applyCtl()}
-function leaveTrack(){if(!TK)return;TK.on=0;TRK.bars=[];if(TRK.rgrp)TRK.rgrp.visible=false;if(comp&&comp.passes[1])comp.passes[1].enabled=true;$('#tmap').style.display='none';if(TK.score>1){const g=Math.floor(TK.score*100);S.money+=g;S.tb=Math.max(S.tb||0,Math.floor(TK.score));save();resTrack(TK,g)}PXR=Math.min(PXR,1.75);ren.setPixelRatio(PXR);if(comp)comp.setPixelRatio(PXR);rs();try{deepDispose(TK.car)}catch(e){}TK=null;$('#tbar').style.display='none';const h=HUDS[0],a=h.querySelector('#tl small'),b=h.querySelector('#tr small');if(a)a.textContent='SKOR';if(b)b.textContent='TRAFİK';h.querySelector('#bl').style.display=''}
+function leaveTrack(){if(!TK)return;TK.on=0;ren.shadowMap.autoUpdate=true;TRK.bars=[];if(TRK.rgrp)TRK.rgrp.visible=false;if(comp&&comp.passes[1])comp.passes[1].enabled=true;$('#tmap').style.display='none';if(TK.score>1){const g=Math.floor(TK.score*100);S.money+=g;S.tb=Math.max(S.tb||0,Math.floor(TK.score));save();resTrack(TK,g)}PXR=Math.min(PXR,1.75);ren.setPixelRatio(PXR);if(comp)comp.setPixelRatio(PXR);rs();try{deepDispose(TK.car)}catch(e){}TK=null;$('#tbar').style.display='none';const h=HUDS[0],a=h.querySelector('#tl small'),b=h.querySelector('#tr small');if(a)a.textContent='SKOR';if(b)b.textContent='TRAFİK';h.querySelector('#bl').style.display=''}
 $('#tro').onclick=()=>toRoad();$('#tcm').onclick=()=>{CAMV=(CAMV+1)%3;if(TK)TK.cd=TK.ch=TK.cf=0};$('#tbk').onclick=()=>toGarage();$('#trs').onclick=()=>{if(TK){TRK.auto=false;if(TK.race)TK.race=newRace();placeStart(TRK.si)}};$('#tnx').onclick=()=>{if(TK){TRK.auto=true;TRK.si++;placeStart(TRK.si)}};
 // Serbest sürüş fiziği: araç haritada 360° döner; hız vektörü yön açısından türetilir (ileri = yerel -Z)
 const CAMVS=[{d:7,h:2.5,fov:60,look:7,lh:1.2},{d:11,h:4.4,fov:58,look:9,lh:1.4},{d:3.7,h:1.3,fov:66,look:10,lh:1.1}];let CAMV=0;
@@ -1270,16 +1301,21 @@ function updTrack(dt,last){const t=TK;if(!t||!t.on||!TRK.off)return;if(!isFinite
  // Yol dışı engeli: dağ/taş/çimen malzemesine ya da dik basamağa girmek yasak (yoldayken); kenarda kayar, gerekirse durur
  if(was&&!free(t.x,t.z)){const ddx=t.x-ox_,ddz=t.z-oz_;if(free(ox_+ddx,oz_)){t.z=oz_;t.sp*=.985}else if(free(ox_,oz_+ddz)){t.x=ox_;t.sp*=.985}else{t.x=ox_;t.z=oz_;if(t.sp>25&&!(t.bc>0))beep(90,.15,.1);t.sp*=.7;t.vx*=.5;t.vz*=.5;t.stuck=(t.stuck||0)+dt;if(t.stuck>1.5&&th>.1){TRK.rr=false;TRK.note='yol kısıtı kapandı (B ile aç)'}}t.bc=.3}else t.stuck=0;if(t.bc>0)t.bc-=dt;
  // Yola yapışma: boyuna 7 × enine 3 = 21 nokta, ±10 m'lik üçgen ağırlıklı uzamsal süzgeç + alçak geçiren zaman süzgeci (eklerde zıplama/titreme olmaz); araç zeminin altına geçmez; boşlukta düşmez
- const hs=Math.hypot(t.vx,t.vz),yt=t.y+1.5,hc=groundAt(t.x,t.z,yt)||groundAt(t.x,t.z,t.y+80);
+ const hs=Math.hypot(t.vx,t.vz),yt=t.y+1.5,LT5=!!TRACKS[CURT].light;let hc,GC=null;
+ if(LT5){GC=t.gc;if(!GC||Math.abs(t.x-GC.x)+Math.abs(t.z-GC.z)>.5||Math.abs(t.y-GC.y)>.4||Math.abs(wrapPI(t.yaw-GC.yaw))>.04){ // 5 nokta: merkez + 4 köşe (±W·.45, ±max(L/2,3) m); araç .5 m / .04 rad oynamadıkça önbellekten
+   const h0=groundAt(t.x,t.z,yt)||groundAt(t.x,t.z,t.y+80);GC=t.gc={x:t.x,z:t.z,y:t.y,yaw:t.yaw,hc:h0};
+   if(h0){const dz=Math.max(c.L*.5,3),dw=c.W*.45,sm=(a,b)=>{const q=groundAt(t.x+rx*a+fx*b,t.z+rz*a+fz*b,yt+Math.max(0,b)*.3);return q&&Math.abs(q.y-h0.y)<.5+Math.abs(b)*.3?q.y:h0.y},FL=sm(-dw,dz),FR=sm(dw,dz),BL=sm(-dw,-dz),BR=sm(dw,-dz);
+    GC.ty0=(h0.y*2+FL+FR+BL+BR)/6;GC.yF=(FL+FR)/2;GC.yB=(BL+BR)/2;GC.yL=(FL+BL)/2;GC.yR=(FR+BR)/2;GC.pd=2*dz}}
+  hc=GC.hc}else hc=groundAt(t.x,t.z,yt)||groundAt(t.x,t.z,t.y+80);
  if(hc){t.nogr=0;let sy=0,sw=0,fs=0,fn=0,bs=0,bn=0,ls=0,ln=0,rs=0,rn=0;
-  for(const li of[-5,-3,-1,0,1,3,5]){const zb=li*2;for(let ci=-1;ci<=1;ci++){const q=(li==0&&ci==0)?hc:groundAt(t.x+rx*ci*c.W*.45+fx*zb,t.z+rz*ci*c.W*.45+fz*zb,yt+Math.max(0,zb)*.3),y=q&&Math.abs(q.y-hc.y)<.5+Math.abs(zb)*.3?q.y:hc.y,w=(ci==0?2:1)*(1-Math.abs(li)/7);sy+=y*w;sw+=w;
+  if(!LT5)for(const li of[-5,-3,-1,0,1,3,5]){const zb=li*2;for(let ci=-1;ci<=1;ci++){const q=(li==0&&ci==0)?hc:groundAt(t.x+rx*ci*c.W*.45+fx*zb,t.z+rz*ci*c.W*.45+fz*zb,yt+Math.max(0,zb)*.3),y=q&&Math.abs(q.y-hc.y)<.5+Math.abs(zb)*.3?q.y:hc.y,w=(ci==0?2:1)*(1-Math.abs(li)/7);sy+=y*w;sw+=w;
     if(li>0){fs+=y;fn++}else if(li<0){bs+=y;bn++}if(ci>0){rs+=y;rn++}else if(ci<0){ls+=y;ln++}}}
-  const ty0=sy/sw,yF=fs/fn,yB=bs/bn,yR=rs/rn,yL=ls/ln;t.tyf=(t.air||t.tyf===undefined)?ty0:t.tyf+(ty0-t.tyf)*Math.min(1,dt*14);const ty=t.tyf,dy=t.y-ty,drop=.22+hs*dt*.85,hole=!t.air&&hc.y<t.y-2.6; // eğimden kaynaklı düşüş zeminde sayılır
+  const ty0=LT5?GC.ty0:sy/sw,yF=LT5?GC.yF:fs/fn,yB=LT5?GC.yB:bs/bn,yR=LT5?GC.yR:rs/rn,yL=LT5?GC.yL:ls/ln;t.tyf=(t.air||t.tyf===undefined)?ty0:t.tyf+(ty0-t.tyf)*Math.min(1,dt*14);const ty=t.tyf,dy=t.y-ty,drop=.22+hs*dt*.85,hole=!t.air&&hc.y<t.y-2.6; // eğimden kaynaklı düşüş zeminde sayılır
   if(t.air){t.vy-=24*dt;t.y+=t.vy*dt;if(t.y<=ty0+.02){if(t.vy<-9){t.sp*=.93;beep(70,.1,.08);t.shk=Math.min(1.5,-t.vy/9)}t.y=ty0;t.air=0;t.vy=0}}
   else if(hole)t.vy=0; // yol kenarı açıklığı/boşluk: araç düşmez, yüksekliğini korur
   else if(dy>drop)t.air=1;
   else{const ny_=t.y+(ty+.03-t.y)*Math.min(1,dt*(ty>t.y?22:16));t.vy=cl((ny_-t.y)/Math.max(dt,1e-3),-30,30);t.y=Math.max(ny_,ty0)} // zeminin altına asla geçmez
-  const kp=Math.min(1,dt*(t.air?2:5));t.pt+=(cl(Math.atan2(yF-yB,12),-.5,.5)-t.pt)*kp;t.rt+=(cl(Math.atan2(yR-yL,c.W*.9),-.5,.5)-t.rt)*kp}
+  const kp=Math.min(1,dt*(t.air?2:5));t.pt+=(cl(Math.atan2(yF-yB,LT5?GC.pd:12),-.5,.5)-t.pt)*kp;t.rt+=(cl(Math.atan2(yR-yL,c.W*.9),-.5,.5)-t.rt)*kp}
  else{t.nogr=(t.nogr||0)+dt;if(t.nogr>1.2)toRoad()} // zemin yoksa son güvenli yola dön
  if(t.y<TRK.minY-60)toRoad();
  // güvenli konum kaydı + yol dışında/boşlukta 3,5 sn kalırsa otomatik yola dön
@@ -1295,7 +1331,8 @@ function updTrack(dt,last){const t=TK;if(!t||!t.on||!TRK.off)return;if(!isFinite
  const cfx=-Math.sin(t.cyaw),cfz=-Math.cos(t.cyaw);let sk=0;if(t.shk>0){sk=t.shk;t.shk=Math.max(0,t.shk-dt*3)}
  const cx_=t.x-cfx*t.cd,cz_=t.z-cfz*t.cd;let cy_=t.cy+t.ch+(sk?Math.sin(t.t*70)*sk*.06:0);const gh=groundAt(cx_,cz_,cy_+4);if(gh&&gh.y+.6>cy_)cy_=gh.y+.6;
  cam.position.set(cx_+(sk?Math.sin(t.t*53)*sk*.04:0),cy_,cz_);cam.lookAt(t.x+cfx*V.look,t.cy+V.lh,t.z+cfz*V.look);cam.fov=t.cf;
- TW.sun.position.set(t.x-30,t.y+60,t.z+20);TW.sun.target.position.set(t.x,t.y,t.z);
+ if(last!==false){const sh=TW.shs||(TW.shs={x:1e9,z:0,yaw:0,t:-1});if(Math.abs(t.x-sh.x)+Math.abs(t.z-sh.z)>1||Math.abs(wrapPI(t.yaw-sh.yaw))>.05||t.t-sh.t>.5||t.t<sh.t){
+   TW.sun.position.set(t.x-30,t.y+60,t.z+20);TW.sun.target.position.set(t.x,t.y,t.z);TW.sun.target.updateMatrixWorld();ren.shadowMap.needsUpdate=true;sh.x=t.x;sh.z=t.z;sh.yaw=t.yaw;sh.t=t.t}}
  if(last!==false){hudGX(HUDS[0],t.gx,t.sp);try{smokeUpd(t)}catch(e){}if((t.cf2=(t.cf2||0)+1)%6==0){lodCull(t.x,t.y,t.z);if(TRK.rsgAll)signVis(t)}
   if((t.hf=(t.hf||0)+1)%3==0){const q=s=>HUDS[0].querySelector(s),R_=t.race,tt=R_?(R_.st=='count'?0:R_.t):t.t,mm=Math.floor(tt/60),ss=(tt%60).toFixed(1);
    q('#sc').textContent=R_?mm+':'+(ss<10?'0':'')+ss:fmt(t.score);
@@ -1349,10 +1386,10 @@ function loopBody(t){const dt=Math.min((t-(loop.l||t))/1000,.05);loop.l=t;joyUpd
  else{use(WS[0]);ang+=dt*.5;cam.position.set(Math.sin(ang)*8,2.2,Math.cos(ang)*8);cam.lookAt(0,.8,0);ren.setScissorTest(false);ren.setViewport(0,0,Wd,Hh);cam.aspect=Wd/Hh;cam.updateProjectionMatrix();draw1()}
  loop.a=(loop.a||.016)*.95+dt*.05;{const tk_=mode=='track',lo=tk_?.6:.7,ap=()=>{ren.setPixelRatio(PXR);if(comp)comp.setPixelRatio(PXR);rs()};loop.cd=(loop.cd||0)-dt;loop.slow=Math.max(0,(loop.slow||0)+(loop.a>.021?dt:-dt*.5));loop.fast=Math.max(0,(loop.fast||0)+(loop.a<.0135?dt:-dt*2));
   // kalite denetleyicisi: ani yeniden boyutlandırma ekranı karartıp yanıp söndürür; bu yüzden bekleme süreli, basamaklı ve histerezisli
-  if(loop.cd<=0){if(loop.slow>.9&&PXR>lo+.01){PXR=Math.max(lo,PXR-.3);ap();loop.cd=2.5;loop.slow=0}else if(loop.slow>2.2&&comp&&comp.passes[1]&&comp.passes[1].enabled){comp.passes[1].enabled=false;loop.cd=3;loop.slow=0}else if(loop.fast>10&&PXR<PXM()-.01){PXR=Math.min(PXM(),PXR+.25);ap();loop.cd=8;loop.fast=0}}}
+  if(loop.cd<=0){if(loop.slow>.9&&PXR>lo+.01){PXR=Math.max(lo,PXR-.3);ap();loop.cd=2.5;loop.slow=0}else if(loop.slow>2.2&&comp&&comp.passes[1]&&comp.passes[1].enabled){comp.passes[1].enabled=false;loop.cd=3;loop.slow=0}else if(loop.slow>3&&CMPON&&comp){CMPON=false;loop.cd=3;loop.slow=0;console.log('Düşük FPS: composer kapatıldı (doğrudan render)')}else if(loop.fast>10&&PXR<PXM()-.01){PXR=Math.min(PXM(),PXR+.25);ap();loop.cd=8;loop.fast=0}}}
  }
 // tek görünümde bloom + ACES + vinyet (composer), bölünmüş ekranda doğrudan render (60 FPS için)
-function draw1(){if(ren.shadowMap.enabled===(GFX=='l'))ren.shadowMap.enabled=GFX!='l';const cmp=comp&&PL.length<2&&GFX=='h'; // tonlama yalnızca composer shader'ında; renderer tarafında yok
+function draw1(){if(ren.shadowMap.enabled===(GFX=='l'))ren.shadowMap.enabled=GFX!='l';const cmp=comp&&CMPON&&PL.length<2&&GFX=='h'; // tonlama yalnızca composer shader'ında; renderer tarafında yok
  sc.background.copy(sc.fog.color);if(!cmp)sc.background.convertLinearToSRGB(); // gökyüzü = sis rengi (ufukta kusursuz kaynaşma)
  if(cmp){try{comp.passes[0].scene=sc;comp.passes[0].camera=cam;comp.render();return}catch(e){comp=null}}ren.render(sc,cam)}
 addEventListener('keydown',e=>{if((mode=='game'||mode=='track')&&e.target.tagName!='INPUT'&&(e.code.startsWith('Arrow')||e.code=='Space'))e.preventDefault();keys[e.code]=1;
