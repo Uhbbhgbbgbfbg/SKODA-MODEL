@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.2-J**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.3-K**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.2-J**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -131,7 +131,11 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **Tekrar** (`T` / ▶ Tekrar): `rpRec` 30 Hz halka tampon (600 örnek = 20 sn × 37 float: araç konum/dönüş, hız, direksiyon, fren + 7 AI konum/yaw). `rpStart` `t.on=0`, `body.rpm`, kamera 4,2 sn'de bir TV (yol kenarı, zoom) → sinematik alçak takip → helikopter. Sonuç ekranında (`raceDone` tekil + `aiDone`) "▶ Tekrarı İzle" (`RPBTN`, `rpBind`): `RPQ` ile pist yeniden açılır, `rpPlay` (AI'lar statik mesh `t.rpA`), bitince garaj.
 - Kare kancası: loopBody pist dalında alt adımlardan sonra `f3Tick(dt)` (aiTick → rpRec → photoTick → rpTick → envTick); temizlik `leaveTrack` başında `f3Drop()`.
 
-## Yükleme ve bellek
+### v20.3-K — mobil HUD + AI yarışında başa dön (`tools/patch_v203.py`)
+- **Mobil HUD** (`@media(pointer:coarse),(max-width:700px)`): `#tbar` başına `#tmn` "⚙ Menü" düğmesi; kapalıyken yalnız o görünür, açıkken (`#tbar.open`) butonlar 300 px'lik sarılan panelde (z 8, minimap üstünde); bir butona basınca panel kapanır (`#tbar` click dinleyicisi), `leaveTrack` `open`'ı kaldırır. Masaüstünde `#tmn` gizli, eski çubuk aynen. `#pos` mobilde minimap'in sağında (left 164, top 150, kompakt); `#delta` top 70 / 160 px, `#secp` top 104, `#penm` top 132 (`#tl`/`#tr` satırının altında). Dikey/dar (`max-width:700px`): delta 88, secp 114, penm 142, `#spd` top 172, `#tmap` top 290, `#mfd` 292, `#pos` 442 (left 10). Duman testi (`tools/smoke203.js`, 760×360 dokunmatik + 390×800): kutu çakışması 0.
+- **`raceReset()`** (`↺` `#trs` ve `KeyR` ortak; KeyR artık yarışı da sıfırlar): serbest → `freeRace()`, diğerleri `newRace()`, `placeStart`; AI yarışıysa `{n,d,l}` korunur, `TK.race.ai` yeniden atanır, `aiSpawn()` (eski AI mesh'leri `aiDrop` ile atılır, rakipler gride döner) + `aiHud`.
+- Test notu: başsız duman testi öncesi `tools/static.js` (port 8766) çalışıyor olmalı; yoksa İstanbul "Failed to fetch" verir.
+
 
 ### v19.3-D performans sistemleri
 - **Açılış (`preload`)**: önce yalnızca seçili araç (`S.sel`) iner ve garaj açılır (`finishLoad`). Diğer 13 araç sırayla, yalnızca `idle()` iken iner: `STARTED && mode=='garage' && !document.hidden && !TRK.busy`. Oyuna/piste girilince (veya pist yüklenirken) süren indirme `AbortController` ile iptal edilir, garaja dönünce baştan alınır (iptal hata sayılmaz). Parse da yalnızca `idle()` iken. Model gelmeyen araçlar trafikte prosedürel yedekle çizilir (`mkCar`).
