@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.5-F**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.6-G**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.5-F**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -91,6 +91,15 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **smoothRoad (Nürburgring)**: yalnız tek üçgene ait kenarların köşeleri (yol sınırı) kilitli; 24 Taubin turu (eski 64); kayma ±0,12 m (eski ±0,9); normaller kaynaklı köşelerde alan ağırlıklı yumuşatılmış yüzey normali. `buildSkirt` Nürburgring'de zaten 0 parça üretiyordu (dokunulmadı).
 - **Lastik sesi**: asfaltta beyaz gürültü → iki dar bant (1450 Hz Q12, 2150 Hz Q15) + 7,5 Hz LFO frekans titreşimi + 2,6 kHz üstü düşük seviyeli sürtünme (`ETG`); hız/kaymayla frekans kayar. Kum/çakıl (kahverengi gürültü 650 Hz, `ETGR`) yalnız `AUD.off` (aracın altı `blk`) iken. `eng(0)` LFO dahil durdurur.
 - **Temizlik**: trafik `upd()` her kare `new THREE.Color` yerine `_bc1/_bc2`; trafik NaN koruması. Pist döngüsü (`updTrack`/`loopBody`/`drawMM`/`lodCull`) zaten kare başına nesne üretmiyordu.
+
+### v19.6-G değişiklikleri
+- **Kamera**: `CAMVS` 5 açı: Takip, Uzak, Tampon (`hood`: ön tampon +0,15 m, yüksekliği t.ry+.72), Kuşbakışı (d 13, h 13), 360° (`orbit`). `camNext()` (C tuşu ve 📷; düğme metni açı adını gösterir). Takip/uzak/kuşbakışı yokuşta: `cy = t.ry + h − sin(camPitch)·d`, `lookY = t.ry + lh + sin(camPitch)·look`, yatay mesafe `d·cos(camPitch)`; `camPitch` = `t.pt`'nin 6/s süzülmüşü (`t.cpit`, ±0,35). 360°: `ORB={yaw,pit,d}`; tuvalde (HUD/joystick dışı) sürükleme döndürür, tekerlek/iki parmak yakınlaştırır (d 3–40), açı araca göre (araçla döner).
+- **İvme eğimi**: `t.axs` (6/s süzülmüş ivme) → `t.pa = cl(axs·0,00035, ±0,014)`; gövde, eğim/yatış yüzünden uçları gömülmesin diye `(|pa|·L+|lr|·W)/2` kaldırılır.
+- **Zıplama**: LT5 önbellek eşiği 0,2 m (yatay ve dikey); havalanma eşiği `drop ≥ 0,65 m`; havalanırken yukarı hız taşınmaz (`vy=min(vy,0)`); iniş sarsıntısı ≤0,35.
+- **Bariyer**: güvenlik payı `MG=.025`, kare başına itme ≤0,05 m, dik hız iptal (sekme yok), çarpma sarsıntısı ≤0,35.
+- **smoothRoad**: kenar köşeleri yalnız kenar komşularıyla (1D, kenar boyunca) yumuşar (`BC/BA` CSR), iç köşeler normal; 36 Taubin turu, kayma ±0,25 m.
+- **Asfalt lastik sesi**: beyaz gürültü → WaveShaper (tanh 2,4) → bant 700–1150 Hz (Q 2,6) + 1550–1900 Hz (Q 3,4, ×0,5) → düzensiz genlik (kahverengi gürültü 22 Hz alçak geçiren, derinlik 0,4) → `ETG`; seviye `slip·0,2`. Islık/FM yok. Kum/çakıl (`ETGR`) aynen.
+- **Yol dışı (`blk`, tüm pistler)**: `t.ofs` (6/s süzülmüş 0..1): ivme ×(1−0,42·ofs), ek direnç `ofs·(0,8+0,035·|v|)` km/s/s, üst hız `min(top·0,58, 125)`'e yumuşak iner, yanal tutuş ×(1−0,3·ofs). Duman testi: 4 sn tam gaz asfalt 48 / çim 24 km/s.
 
 ## Yükleme ve bellek
 
