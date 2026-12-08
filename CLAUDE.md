@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.3-K**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v21.0-L**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.3-K**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -136,6 +136,16 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **`raceReset()`** (`↺` `#trs` ve `KeyR` ortak; KeyR artık yarışı da sıfırlar): serbest → `freeRace()`, diğerleri `newRace()`, `placeStart`; AI yarışıysa `{n,d,l}` korunur, `TK.race.ai` yeniden atanır, `aiSpawn()` (eski AI mesh'leri `aiDrop` ile atılır, rakipler gride döner) + `aiHud`.
 - Test notu: başsız duman testi öncesi `tools/static.js` (port 8766) çalışıyor olmalı; yoksa İstanbul "Failed to fetch" verir.
 
+### v21.0-L — GT7 Faz 4 (`tools/patch_v210.py`)
+- **Slipstream**: `aiTick` (AI yarışı, oyuncu >60 km/s) öndeki AI 5–28 m ileride ve ±2,2 m yanal hizadaysa hedef `1−.5·(d−5)/23` → `t.slp` (yükselme 1,5/s, düşme 3/s). `updTrack`: ivme `accOf(sp−15·slp)` ×(1+.1·slp), üst hız `u.top+15·slp`. HUD `#slp` (💨 SLIPSTREAM + çubuk, `slpHud`).
+- **MFD 5 durum**: `MFDT` 0 Asistan, 1 Lastik, 2 Radar (`radarDraw`, `#mfdr`, 25 m, kutular göreli konum/yaw; gövde arası boşluk <4 m → o yön kırmızı yay, "KÖR NOKTA"), 3 Hava (`wxDraw`: ıslaklık barı `#mfwb`, yağmur hücresi radarı `#mfdw`, ETA `wxEta`), 4 gizli. M tuşu `%5`. Radar `f3Tick`'te 3 karede bir.
+- **Hava modeli `WX={w,c,r,dyn}`**: `S.wx` + `dyn` ("🌦 Dinamik"). `envApply` taban değerleri `w.envB`'ye yazar, `envMix(w)` bulut `c`/yağmur `r`'den sis rengi/mesafesi, güneş, yarıküre, yağmur opaklığı ve `wetSet(w)` (yol rengi/roughness kademeli) üretir. `envDyn` (dinamik): `WXSEQ` açık(55–85 sn) → bulut(30–45) → yağmur(60–95) → bulut(25–40); c/r yumuşak geçiş, ıslaklık yağmurda `+r/40`/sn, kururken `−1/75`/sn. Tutuş `tyK(ty,w)`: kuru hamurlar `1−.33w`, IM `.93+.03·min(1,w/.35)` (kuru pistte IM artık −%7). AI: kuru hamur `dty` (zorluğa göre SS/RH…RM/RS), `w>.45` iken tur geçişinde IM, `w<.15` geri; hız `√(tyK/A.wk0)`.
+- **Egzoz alevi** (`fxMk/fxTick`, `t.fx`): vites değişimi (`gx.shid`, `ls.rpm>.6·rl`; spor egzoz `P[EXI]` ya da dct/pdk/seq şanzımanda %85, diğer %35) veya devir >%75 redline'da gaz bırakma (spor %90, diğer %45) → 0,12 sn mavi+turuncu sprite, `popSnd` (gürültü + 120→40 Hz). **Fren ısısı**: >120 km/s'de `bk>.6` ile kurulur, fren sürdükçe `bh` artar (0,9/s), 0,3/s soğur; arka teker hizasında kırmızı sprite.
+- **GT7 HUD**: `body.trk` (pistte) altında `#hud .b`, `#mfd`, `#pos`, `#delta`, `#secp`, `#tower`, `#slp` buzlu cam (`backdrop-filter: blur(8px)`). **HUD modu** `S.hud` 0 Tam / 1 Sade (yalnız `#tl` süre + `#spd`) / 2 Kapalı (bilgi kutularının hepsi gizli, `#tbar` kalır): `H` / 👁 HUD (`hudCycle`, `hudApply`; `body.hudS/hudO`).
+- **Sıralama kulesi** `#tower` (`towerHud`, `aiHud` içinde): masaüstü sol (top 304), tüm araçlar: sıra, kısa ad (soyadın ilk 3 harfi), lidere fark (+sn / LİDER / 🏁), lastik rozeti (`.tyRS/.tyRM/.tyIM…`). Mobil: `#pos` yerine (`body.tw #pos` gizli) kompakt 3 satır (önündeki/sen/arkandaki, ▲/▼ sn), başlık `P i/N · TUR`.
+- **Kurulum**: `SETDEF.lsdA/lsdB` (0–10, 5 nötr): ivme kilidi gazda dönüşü azaltır (×(1−.12·lA·th)) ama patinaj tutuş kaybını azaltır; fren kilidi frende dönüşü azaltır (kararlılık). Profiller `o.sets{A,B,C}`, `o.sp`: `setProf` (mevcut ayarı kaydedip diğerini yükler; boşsa kopyalar; satın alınan lastikler ortak), `setSave` (💾).
+
+## Yükleme ve bellek
 
 ### v19.3-D performans sistemleri
 - **Açılış (`preload`)**: önce yalnızca seçili araç (`S.sel`) iner ve garaj açılır (`finishLoad`). Diğer 13 araç sırayla, yalnızca `idle()` iken iner: `STARTED && mode=='garage' && !document.hidden && !TRK.busy`. Oyuna/piste girilince (veya pist yüklenirken) süren indirme `AbortController` ile iptal edilir, garaja dönünce baştan alınır (iptal hata sayılmaz). Parse da yalnızca `idle()` iken. Model gelmeyen araçlar trafikte prosedürel yedekle çizilir (`mkCar`).
