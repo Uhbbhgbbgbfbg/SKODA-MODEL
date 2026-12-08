@@ -82,7 +82,7 @@ body{height:100dvh}
 <div id="over"></div>
 <div id="ld2" style="display:none"><div><h2><span id="ld2t">Nürburgring</span> Haritası İndiriliyor... <b id="ld2p">%0</b></h2><div class="lbar"><i id="ld2b"></i></div><p id="ld2n"></p><button id="ld2r" class="fbtn" style="display:none">↻ Tekrar dene</button> <button id="ld2c" class="fbtn">← Garaja dön</button></div></div><div id="dv"></div>
 <div id="menu" style="display:none"></div>
-<div id="ld"><div><h2>Skoda Modelleri Yükleniyor... <b id="ldp">%0</b></h2><div class="lbar"><i id="ldb"></i></div><p style="font-size:11px;opacity:.6;margin:0 0 6px">sürüm 19.4-E</p><p id="ldn">14 gerçek 3D model indiriliyor</p></div></div>
+<div id="ld"><div><h2>Skoda Modelleri Yükleniyor... <b id="ldp">%0</b></h2><div class="lbar"><i id="ldb"></i></div><p style="font-size:11px;opacity:.6;margin:0 0 6px">sürüm 19.5-F</p><p id="ldn">14 gerçek 3D model indiriliyor</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
@@ -245,7 +245,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.c
  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));e.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true})));
  [[0,45,0,70,2],[-45,12,0,2,30],[45,12,0,2,30]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[3]||2,a[4]?2:2,a[4]||2),new THREE.MeshBasicMaterial({color:0xffffff}));m.position.set(a[0],a[1],a[2]);e.add(m)});
  sc.environment=new THREE.PMREMGenerator(ren).fromScene(e,.04).texture})();return sun}
-const PXM=()=>(typeof GFX!=='undefined'&&GFX=='l')?Math.min(devicePixelRatio,1):(typeof mode!=='undefined'&&mode=='track')?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.5);
+const PXM=()=>(typeof GFX!=='undefined'&&GFX=='l')?Math.min(devicePixelRatio,1):(typeof mode!=='undefined'&&mode=='track')?Math.min(devicePixelRatio,1.75):Math.min(devicePixelRatio,1.5);
 let comp=null;let _rw=0,_rh=0,_rp=0;function rs(){if(_rw===innerWidth&&_rh===innerHeight&&_rp===PXR)return;_rw=innerWidth;_rh=innerHeight;_rp=PXR;ren.setSize(innerWidth,innerHeight);if(comp)comp.setSize(innerWidth,innerHeight)}addEventListener('resize',rs);rs();
 ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();loop.lost=1});ren.domElement.addEventListener('webglcontextrestored',()=>{loop.lost=0;_rw=0;rs()});
 const LM=c=>new THREE.MeshLambertMaterial({color:c});
@@ -517,7 +517,7 @@ function beep(f,d,v){try{if(!AC)return;const o=AC.createOscillator(),g=AC.create
 const SND={i4:[['sawtooth',1],['square',2]],tdi:[['sawtooth',.5],['square',1],['sawtooth',1.5]],vr6:[['sawtooth',.75],['sawtooth',1.5]],i5:[['sawtooth',1],['sawtooth',1.25],['square',2]],v6:[['sawtooth',.9],['sawtooth',1.35],['square',.5]],
  v8:[['sawtooth',.55],['square',.275],['sawtooth',1.1]],v10:[['sawtooth',1.4],['sawtooth',2.1],['square',.7]],vtec:[['sawtooth',1.6],['square',3.2]],i6:[['sawtooth',.9],['sawtooth',1.8],['square',.45]],rot:[['sawtooth',2],['sawtooth',2.6]],
  v12:[['sawtooth',1.2],['sawtooth',2.4],['sawtooth',.6]],push:[['sawtooth',.5],['square',.25],['sawtooth',.75]],sc:[['sawtooth',.55],['square',.275],['sawtooth',1.65]]},LOWF={v8:350,push:380,sc:420,v12:420,tdi:420};
-let ETS2=null,ETF2=null,EF2=null,ETS=null,ETF=null,ETG=null,EWS=null,EWF2=null,EWNG=null,AUD={slip:0,sp:0},EX=null,EW=null,EWG=null,EWF=null,NBUF=null,eo=[],EF=null,EG=null,ENN=null,ENB=null,ELF=null,ENS=null,ES={g:0,r:.15,sh:0,b:550,v:.035,x:0};
+let ETGR=null,ETL=null,ETS2=null,ETF2=null,EF2=null,ETS=null,ETF=null,ETG=null,EWS=null,EWF2=null,EWNG=null,AUD={slip:0,sp:0},EX=null,EW=null,EWG=null,EWF=null,NBUF=null,eo=[],EF=null,EG=null,ENN=null,ENB=null,ELF=null,ENS=null,ES={g:0,r:.15,sh:0,b:550,v:.035,x:0};
 // Gerçekçi motor: testere/kare dalgaların toplamı yumuşak bozucudan (growl) geçer; vites kutusu simülasyonu (6 vites, vites değişiminde devir düşer, gaz kesilince filtre kapanır), emme/egzoz gürültüsü ve titreşim (LFO)
 function eng(on,x,e){try{if(on&&!eo.length&&AC){const k=ENG[e|0][5],f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=AC.createGain(),pre=AC.createGain(),ws=AC.createWaveShaper(),sg=AC.createGain(),cur=new Float32Array(256);for(let i=0;i<256;i++)cur[i]=Math.tanh((i/128-1)*1.6);ws.curve=cur;pre.gain.value=.3;
   f.type='lowpass';f.Q.value=.6;f2.type='lowpass';f2.Q.value=.5;const b=(LOWF[k]||550)*1.45+x*140;f.frequency.value=b*.8;f2.frequency.value=b*1.2;g.gain.value=.05+x*.012;sg.gain.value=.9;
@@ -527,10 +527,13 @@ function eng(on,x,e){try{if(on&&!eo.length&&AC){const k=ENG[e|0][5],f=AC.createB
   {const o=AC.createOscillator();o.type='sine';o.m=1;o.frequency.value=40;o.connect(sg);o.start();eo.push(o)} // egzoz homurtusu / sub-bas
   const nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=AC.createBiquadFilter();bp.type='lowpass';bp.frequency.value=350;bp.Q.value=.5;const ng=AC.createGain();ng.gain.value=.004;ns.connect(bp).connect(ng).connect(AC.destination);ns.start();ENS=ns;ENN=ng;ENB=bp;
   {const lp=(buf,type,fr,q)=>{const s=AC.createBufferSource();s.buffer=buf;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=fr;fl.Q.value=q;s.start();return[s,fl]};
-   ETG=AC.createGain();ETG.gain.value=0;ETG.connect(AC.destination);const t1=lp(brownBuf(),'bandpass',650,.4),t2=lp(noiseBuf(),'bandpass',950,.3),t2g=AC.createGain();t2g.gain.value=.3;t1[1].connect(ETG);t2[1].connect(t2g).connect(ETG);t1[0].connect(t1[1]);t2[0].connect(t2[1]);ETS=t1[0];ETF=t1[1];ETS2=t2[0];ETF2=t2[1]; // lastik: geniş bantlı yumuşak kauçuk sürtünmesi
+   ETG=AC.createGain();ETG.gain.value=0;ETG.connect(AC.destination);{const nz=AC.createBufferSource();nz.buffer=noiseBuf();nz.loop=true;const f1=AC.createBiquadFilter();f1.type='bandpass';f1.frequency.value=1450;f1.Q.value=12;const f2=AC.createBiquadFilter();f2.type='bandpass';f2.frequency.value=2150;f2.Q.value=15;const g2=AC.createGain();g2.gain.value=.7;nz.connect(f1).connect(ETG);nz.connect(f2).connect(g2).connect(ETG);
+    const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=2600;hp.Q.value=.7;const hg=AC.createGain();hg.gain.value=.05;nz.connect(hp).connect(hg).connect(ETG);
+    const lfo=AC.createOscillator();lfo.frequency.value=7.5;const d1=AC.createGain();d1.gain.value=35;const d2=AC.createGain();d2.gain.value=55;lfo.connect(d1).connect(f1.frequency);lfo.connect(d2).connect(f2.frequency);nz.start();lfo.start();ETS=nz;ETF=f1;ETF2=f2;ETL=lfo;ETS2=null}
+    {const t1=lp(brownBuf(),'bandpass',650,.4);ETGR=AC.createGain();ETGR.gain.value=0;t1[0].connect(t1[1]);t1[1].connect(ETGR).connect(AC.destination);ETS2=t1[0]} // lastik: geniş bantlı yumuşak kauçuk sürtünmesi
    EWNG=AC.createGain();EWNG.gain.value=0;EWNG.connect(AC.destination);const w1=lp(brownBuf(),'lowpass',300,.4);w1[0].connect(w1[1]);w1[1].connect(EWNG);EWS=w1[0];EWF2=w1[1]} // rüzgar: boğuk hava akışı
   if(EX&&EX.gb.wh){EW=AC.createOscillator();EW.type='triangle';EW.frequency.value=200;EWF=AC.createBiquadFilter();EWF.type='lowpass';EWF.Q.value=.5;EWF.frequency.value=700;EWG=AC.createGain();EWG.gain.value=0;EW.connect(EWF).connect(EWG).connect(AC.destination);EW.start()}}
- else if(!on){eo.forEach(o=>{try{o.stop()}catch(_){}});eo=[];try{ELF&&ELF.stop()}catch(_){}try{ENS&&ENS.stop()}catch(_){}try{EW&&EW.stop()}catch(_){}try{ETS&&ETS.stop()}catch(_){}try{ETS2&&ETS2.stop()}catch(_){}try{EWS&&EWS.stop()}catch(_){}ETS=ETS2=ETF=ETF2=ETG=EWS=EWF2=EWNG=null;ELF=ENS=ENN=ENB=EF=EF2=EG=EW=EWG=EWF=null}}catch(err){}}
+ else if(!on){eo.forEach(o=>{try{o.stop()}catch(_){}});eo=[];try{ELF&&ELF.stop()}catch(_){}try{ENS&&ENS.stop()}catch(_){}try{EW&&EW.stop()}catch(_){}try{ETS&&ETS.stop()}catch(_){}try{ETS2&&ETS2.stop()}catch(_){}try{ETL&&ETL.stop()}catch(_){}try{EWS&&EWS.stop()}catch(_){}ETS=ETS2=ETF=ETF2=ETG=EWS=EWF2=EWNG=ETGR=ETL=null;AUD.off=false;ELF=ENS=ENN=ENB=EF=EF2=EG=EW=EWG=EWF=null}}catch(err){}}
 function noiseBuf(){if(!NBUF){NBUF=AC.createBuffer(1,(AC.sampleRate*1.5)|0,AC.sampleRate);const d=NBUF.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NBUF}
 let NBR=null;function brownBuf(){if(!NBR){const N=(AC.sampleRate*3)|0,n=(AC.sampleRate*.08)|0,raw=new Float32Array(N+n);let l=0;for(let i=0;i<raw.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;raw[i]=l*3.5}NBR=AC.createBuffer(1,N,AC.sampleRate);const d=NBR.getChannelData(0);for(let i=0;i<N;i++)d[i]=i<n?raw[i]*(i/n)+raw[N+i]*(1-i/n):raw[i]}return NBR} // kıvrımsız döngü: kahverengi gürültü
 function nzb(t0,dur,type,f0,f1,q,vol,atk){const s=AC.createBufferSource();s.buffer=noiseBuf();const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t0+dur);f.Q.value=q;const g=AC.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t0+(atk||.008));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f).connect(g).connect(AC.destination);s.start(t0,Math.random()*.2);s.stop(t0+dur+.03)}
@@ -556,7 +559,8 @@ function engUpd(){const X=EX;if(!X||!eo.length||!AC||!EF)return;const t0=AC.curr
  if(ENN)ENN.gain.setTargetAtTime(.004+.02*x*(.4+.6*th),t0,.05);if(ENB)ENB.frequency.setTargetAtTime(250+x*500,t0,.05);
  if(EW&&EWG){EW.frequency.setTargetAtTime(90+X.rpm*.045,t0,.03);EWG.gain.setTargetAtTime(.004+.01*x*(.45+.55*th),t0,.04)}
  if(X.shid!==ES.sid){ES.sid=X.shid;shiftSnd(X)}if(X.bovid!==ES.bid){ES.bid=X.bovid;bovSnd(X)}
- if(ETG){const s=mode=='track'?Math.max(0,AUD.slip-.12)/.88:0;ETG.gain.setTargetAtTime(s*.1*(.85+.15*Math.random()),t0,.06);ETF.frequency.setTargetAtTime(500+AUD.sp*2+s*250,t0,.08)} // lastik sesi yalnız gerçek yanal kaymada (slip açısı yüksekken)
+ if(ETG){const s=mode=='track'?Math.max(0,AUD.slip-.12)/.88:0,asf=AUD.off?0:1;ETG.gain.setTargetAtTime(s*.32*asf*(.92+.08*Math.random()),t0,.05);ETF.frequency.setTargetAtTime(1450+AUD.sp*1.1+s*140,t0,.08);if(ETF2)ETF2.frequency.setTargetAtTime(2150+AUD.sp*1.6+s*200,t0,.08)}
+  if(ETGR){const g=mode=='track'&&AUD.off?Math.min(1,AUD.sp/50)*(.04+.08*Math.max(0,AUD.slip)):0;ETGR.gain.setTargetAtTime(g,t0,.1)} // lastik sesi yalnız gerçek yanal kaymada (slip açısı yüksekken)
  if(EWNG){const w=mode=='track'?cl((AUD.sp-180)/150,0,1):0;EWNG.gain.setTargetAtTime(w*w*.05,t0,.2);EWF2.frequency.setTargetAtTime(220+AUD.sp*.9,t0,.2)} // 180+ km/s: çok hafif boğuk hava akışı
 }
 const NMS=['Ahmet','Elif','Mehmet','Zeynep','Can','Deniz','Burak','Ece','Emre','Selin','Kaan','Defne','Mert','Aylin','Arda','Naz','Onur','Derya','Barış','İpek'];
@@ -565,7 +569,7 @@ const NMS=['Ahmet','Elif','Mehmet','Zeynep','Can','Deniz','Burak','Ece','Emre','
 // ===== Grafik (Yüksek/Düşük) ve vites (Otomatik/Manuel) ayarları =====
 let GFX='h',GMAN=false;try{GFX=localStorage.getItem('skoda3d_gfx')==='l'?'l':'h';GMAN=localStorage.getItem('skoda3d_gm')==='m'}catch(e){}
 function applyGfx(){const lo=GFX=='l';[WS[0]&&WS[0].sc,WS[1]&&WS[1].sc,typeof TW!=='undefined'&&TW&&TW.sc].forEach(s=>{if(s)s.traverse(o=>{if(o.isDirectionalLight)o.castShadow=!lo})});
- PXR=mode=='track'?Math.min(lo?1:1.25,PXM()):PXM();ren.setPixelRatio(PXR);if(comp)comp.setPixelRatio(PXR);rs();
+ PXR=PXM();ren.setPixelRatio(PXR);if(comp)comp.setPixelRatio(PXR);rs();
  const lb='🖥 '+(lo?'Düşük':'Yüksek');['#tgx','#tgx2'].forEach(q=>{const e=$(q);if(e)e.textContent=lb})}
 function setGfx(v){GFX=v==='l'?'l':'h';try{localStorage.setItem('skoda3d_gfx',GFX)}catch(e){}applyGfx();if(mode=='garage')ui()}
 function setGm(v){GMAN=v==='m';try{localStorage.setItem('skoda3d_gm',GMAN?'m':'a')}catch(e){}if(EX)EX.man=GMAN;if(mode=='garage')ui();else applyCtl()}
@@ -644,7 +648,7 @@ function showCar(){deepDispose(pvm);pvm=null;const o=S.own[pv],col=COLS[o?o.col:
  if(m){stage.add(m);pvm=m}}
 function bar(l,v,f,t){return`<div class="bar"><span>${l}</span><i><s style="width:${cl(f,.04,1)*100}%"></s></i><b>${t}</b></div>`}
 function sbars(id,u,e,gi){const s=st(id,u,e,gi);return bar('Güç',0,s.hp/1100,s.hp+' HP')+bar('Ağırlık',0,1-(s.kg-900)/1100,Math.round(s.kg)+' kg')+bar('Maks hız',0,s.top/460,Math.round(s.top)+' km/s')+bar('0-100',0,1-s.t100/16,s.t100.toFixed(1)+' sn')+bar('Yol tutuş',0,s.grip/1.6,Math.round(s.grip/1.6*100)+'/100')+bar('Fren',0,s.brake/80,Math.round(s.brake))}
-function ui(){const m=$('#menu'),o=S.own[S.sel],es_=document.querySelector('#engl'),est_=es_?es_.scrollTop:0,pts_={},gs_=document.querySelector('#gbl'),gst_=gs_?gs_.scrollTop:0;document.querySelectorAll('.ptl').forEach(e=>pts_[e.id]=e.scrollTop);let h=`<div class="top"><span>Skoda Kariyer <small style="font-size:10px;color:var(--mu)">v19.4-E</small></span><span class="money">${fmt(S.money)} ₺</span></div>
+function ui(){const m=$('#menu'),o=S.own[S.sel],es_=document.querySelector('#engl'),est_=es_?es_.scrollTop:0,pts_={},gs_=document.querySelector('#gbl'),gst_=gs_?gs_.scrollTop:0;document.querySelectorAll('.ptl').forEach(e=>pts_[e.id]=e.scrollTop);let h=`<div class="top"><span>Skoda Kariyer <small style="font-size:10px;color:var(--mu)">v19.5-F</small></span><span class="money">${fmt(S.money)} ₺</span></div>
 <div class="tabs"><button data-a="tab:g" class="${tab=='g'?'on':''}">Garajım</button><button data-a="tab:s" class="${tab=='s'?'on':''}">Mağaza</button></div>${modeUI()}`;
  if(tab=='g'){h+=ctlUI()+'<h3>Arabalarım</h3>'+Object.keys(S.own).map(id=>`<div class="car ${id==S.sel?'on':''}" data-a="sel:${id}"><span>${CARS[id].n}</span><small>${Object.values(S.own[id].up).reduce((a,b)=>a+b,0)} yükseltme</small></div>`).join('');
   h+=`<h3>Renk</h3><div id="sw">${COLS.map((c,i)=>`<b data-a="col:${i}" class="${i==o.col?'on':''}" style="background:${c}"></b>`).join('')}</div><h3>App plaka</h3><input id="pl" maxlength="9" value="${o.plate}">
@@ -897,16 +901,20 @@ async function smoothRoad(){const T_=TRK,M=T_.meshes,gc={};for(const m of M)if(m
  const Y=new Float32Array(nid),Y0=new Float32Array(nid),deg=new Int32Array(nid+1);
  const each=f=>{for(let mi=0;mi<M.length;mi++){const a=ids[mi];if(!a)continue;const ix=M[mi].ix,nt=Math.floor((ix?ix.length:a.length)/3);for(let t=0;t<nt;t++)f(a[ix?ix[t*3]:t*3],a[ix?ix[t*3+1]:t*3+1],a[ix?ix[t*3+2]:t*3+2])}};
  for(let mi=0;mi<M.length;mi++){const a=ids[mi];if(!a)continue;const W=M[mi].W;for(let i=0;i<a.length;i++)Y[a[i]]=W[i*3+1]}Y0.set(Y);
+ const EC=new Map(),ek_=(a,b)=>a<b?a*nid+b:b*nid+a;each((u,v,w)=>{for(const k of[ek_(u,v),ek_(v,w),ek_(w,u)])EC.set(k,(EC.get(k)||0)+1)});const BND=new Uint8Array(nid);for(const[k,c] of EC)if(c===1){BND[Math.floor(k/nid)]=1;BND[k%nid]=1}EC.clear();
  each((u,v,w)=>{deg[u+1]+=2;deg[v+1]+=2;deg[w+1]+=2});for(let i=0;i<nid;i++)deg[i+1]+=deg[i];
  const adj=new Int32Array(deg[nid]),pos=deg.slice(0,nid);each((u,v,w)=>{adj[pos[u]++]=v;adj[pos[u]++]=w;adj[pos[v]++]=u;adj[pos[v]++]=w;adj[pos[w]++]=u;adj[pos[w]++]=v});
- let A=Y,B=new Float32Array(nid);const pass=(S,D,k)=>{for(let i=0;i<nid;i++){const s0=deg[i],e=deg[i+1];if(e===s0){D[i]=S[i];continue}let sm=0;for(let j=s0;j<e;j++)sm+=S[adj[j]];D[i]=S[i]+(sm/(e-s0)-S[i])*k}};
- const spk=(S,D)=>{for(let i=0;i<nid;i++){const s0=deg[i],e=deg[i+1];if(e===s0){D[i]=S[i];continue}let sm=0;for(let j=s0;j<e;j++)sm+=S[adj[j]];const av=sm/(e-s0),d=S[i]-av;D[i]=Math.abs(d)>.12?av+Math.sign(d)*.04:S[i]}}; // ani sıçrama (spike) giderici
+ let A=Y,B=new Float32Array(nid);const pass=(S,D,k)=>{for(let i=0;i<nid;i++){const s0=deg[i],e=deg[i+1];if(e===s0||BND[i]){D[i]=S[i];continue}let sm=0;for(let j=s0;j<e;j++)sm+=S[adj[j]];D[i]=S[i]+(sm/(e-s0)-S[i])*k}};
+ const spk=(S,D)=>{for(let i=0;i<nid;i++){const s0=deg[i],e=deg[i+1];if(e===s0||BND[i]){D[i]=S[i];continue}let sm=0;for(let j=s0;j<e;j++)sm+=S[adj[j]];const av=sm/(e-s0),d=S[i]-av;D[i]=Math.abs(d)>.12?av+Math.sign(d)*.04:S[i]}}; // ani sıçrama (spike) giderici
  spk(A,B);spk(B,A);spk(A,B);spk(B,A);await yieldUI();
- for(let it=0,NI=TRACKS[CURT].light?16:64;it<NI;it++){pass(A,B,.6);pass(B,A,-.63);if(it%3==2)await yieldUI()} // 22 çift λ|μ geçişi: ≈ eski 18 Laplace geçişinden çok daha uzun dalga boyunda düzleştirir
- for(let i=0;i<nid;i++){const d=A[i]-Y0[i];A[i]=Y0[i]+(d>.9?.9:d<-.9?-.9:d)}
+ for(let it=0,NI=TRACKS[CURT].light?16:24;it<NI;it++){pass(A,B,.6);pass(B,A,-.63);if(it%3==2)await yieldUI()} // 22 çift λ|μ geçişi: ≈ eski 18 Laplace geçişinden çok daha uzun dalga boyunda düzleştirir
+ for(let i=0;i<nid;i++){const d=A[i]-Y0[i];A[i]=Y0[i]+(d>.12?.12:d<-.12?-.12:d)}
+ const NX=new Float32Array(nid),NY=new Float32Array(nid),NZ=new Float32Array(nid),PX=new Float32Array(nid),PZ=new Float32Array(nid);
+ for(let mi=0;mi<M.length;mi++){const a=ids[mi];if(!a)continue;const W=M[mi].W;for(let i=0;i<a.length;i++){PX[a[i]]=W[i*3];PZ[a[i]]=W[i*3+2]}}
+ each((u,v,w)=>{const ux=PX[v]-PX[u],uy=A[v]-A[u],uz=PZ[v]-PZ[u],vx=PX[w]-PX[u],vy=A[w]-A[u],vz=PZ[w]-PZ[u];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(ny<0){nx=-nx;ny=-ny;nz=-nz}NX[u]+=nx;NY[u]+=ny;NZ[u]+=nz;NX[v]+=nx;NY[v]+=ny;NZ[v]+=nz;NX[w]+=nx;NY[w]+=ny;NZ[w]+=nz});
  for(let mi=0;mi<M.length;mi++){const a=ids[mi];if(!a)continue;const m=M[mi],W=m.W,g=m.o.geometry,pa=g.attributes.position,na=g.attributes.normal,okn=na&&na.itemSize===3&&na.array instanceof Float32Array&&!na.isInterleavedBufferAttribute,e=new THREE.Matrix4().copy(m.o.matrixWorld).invert().elements,ul=Math.hypot(e[4],e[5],e[6])||1,lx=e[4]/ul,ly=e[5]/ul,lz=e[6]/ul;
   for(let i=0;i<a.length;i++){const ny=A[a[i]],dl=ny-W[i*3+1];W[i*3+1]=ny;if(dl!==0)pa.setXYZ(i,pa.getX(i)+e[4]*dl,pa.getY(i)+e[5]*dl,pa.getZ(i)+e[6]*dl);
-   if(okn){let nx=na.getX(i),nyy=na.getY(i),nz=na.getZ(i);const nl=Math.hypot(nx,nyy,nz)||1;nx=nx/nl*.3+lx*.7;nyy=nyy/nl*.3+ly*.7;nz=nz/nl*.3+lz*.7;const q=Math.hypot(nx,nyy,nz)||1;na.setXYZ(i,nx/q,nyy/q,nz/q)}}
+   if(okn){const q0=a[i],wx_=NX[q0],wy_=NY[q0],wz_=NZ[q0],wl_=Math.hypot(wx_,wy_,wz_);if(wl_>1e-9){const ax=wx_/wl_,ay=wy_/wl_,az=wz_/wl_;let nx=e[0]*ax+e[4]*ay+e[8]*az,nyy=e[1]*ax+e[5]*ay+e[9]*az,nz=e[2]*ax+e[6]*ay+e[10]*az;const q=Math.hypot(nx,nyy,nz)||1;na.setXYZ(i,nx/q,nyy/q,nz/q)}}}
   pa.needsUpdate=true;if(okn)na.needsUpdate=true;try{g.computeBoundingSphere();g.computeBoundingBox()}catch(_){}}
  return nid}
 // Zemin altlığı: (1) yol koridoru (±36 m) ve (2) haritanın İÇİNDEKİ her delik için; arazi yüzeyinin 70 cm altında koyu yeşil sürekli yüzey. Boşluk görünürse gökyüzü/boşluk yerine zemin görünür. Köprü/tünel altlarına konmaz
@@ -1202,7 +1210,7 @@ async function loadTrack(){const sig=TRK.ctl.signal,P=$('#ld2p'),B=$('#ld2b'),N=
  {const rm=[];root.traverse(o=>{const nm=(o.name||'')+' '+((o.material&&o.material.name)||''),gt=o.geometry&&o.geometry.type,mc=o.material&&o.material.color&&o.material.color.getHex&&o.material.color.getHex();
   if(o.isBox3Helper||o.isBoxHelper||o.isLineSegments||o.isLine||/helper|boundingsphere|bounding_sphere|bbox|test[_ ]?(ring|circle|sphere)|debug/i.test(nm)||gt=='TorusGeometry'||(o.isMesh&&gt=='RingGeometry'))rm.push(o)});
   rm.forEach(o=>{if(o.parent)o.parent.remove(o)})} // haritaya gömülü yeşil test halkası / helper nesneleri silinir
- const AN=Math.min(4,ren.capabilities.getMaxAnisotropy());root.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=true;if(TRACKS[CURT].light){const ms0=Array.isArray(o.material)?o.material:[o.material];if(ms0.length&&ms0.every(q=>q&&!q.map&&!q.alphaMap&&q.color&&q.color.r<.006&&q.color.g<.006&&q.color.b<.006&&!/road|asphalt|track|tarmac|line|kerb|curb/i.test(q.name||'')&&!(o.geometry&&o.geometry.attributes&&o.geometry.attributes.color)))o.visible=false}(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m){m.side=THREE.DoubleSide;if(TRACKS[CURT].light?lightCut(o,m):(m.alphaTest>0||(m.transparent&&m.map&&/fence|zaun|gitter|net|wire|rail|tree|leaf|foliage|bush|grid/i.test((o.name||'')+(m.name||''))))){m.alphaTest=TRACKS[CURT].light?.45:.3;m.transparent=false;m.depthWrite=true}m.needsUpdate=true}if(m)for(const k of['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap']){const tx=m[k];if(tx&&tx.anisotropy!==AN){tx.anisotropy=AN;tx.needsUpdate=true}}})}});TRK.maxY=bb.max.y;
+ const AN=Math.min(8,ren.capabilities.getMaxAnisotropy());root.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=true;if(TRACKS[CURT].light){const ms0=Array.isArray(o.material)?o.material:[o.material];if(ms0.length&&ms0.every(q=>q&&!q.map&&!q.alphaMap&&q.color&&q.color.r<.006&&q.color.g<.006&&q.color.b<.006&&!/road|asphalt|track|tarmac|line|kerb|curb/i.test(q.name||'')&&!(o.geometry&&o.geometry.attributes&&o.geometry.attributes.color)))o.visible=false}(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m){m.side=THREE.DoubleSide;if(TRACKS[CURT].light?lightCut(o,m):(m.alphaTest>0||(m.transparent&&m.map&&/fence|zaun|gitter|net|wire|rail|tree|leaf|foliage|bush|grid/i.test((o.name||'')+(m.name||''))))){m.alphaTest=TRACKS[CURT].light?.45:.3;m.transparent=false;m.depthWrite=true}m.needsUpdate=true}if(m)for(const k of['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap']){const tx=m[k];if(tx&&tx.anisotropy!==AN){tx.anisotropy=AN;tx.needsUpdate=true}}})}});TRK.maxY=bb.max.y;
  setP(.7,'Pist yüzeyi hazırlanıyor...');await buildIndex(root,f=>{chk();setP(.62+f*.2,'Pist yüzeyi ve duvarlar dizinleniyor... %'+Math.round(f*100))});chk();
  await finishTrack(root,setP);chk();
  setP(.92,'Rota çıkarılıyor...');await yieldUI();try{if(TRACKS[CURT].route)await buildRoute(setP);else TRK.rt=null}catch(e){console.log('rota',e);TRK.rt=null}chk();
@@ -1288,11 +1296,11 @@ function trackModeUI(){const rc=S.rec||{};let h='<p style="margin:2px 0;color:va
  else h+='<div class="tabs">'+Object.keys(GOALS).map(k=>`<button data-a="goal:${k}" class="${TRG==k?'on':''}">${GOALS[k].n.replace(' (Süd+Nord)','')}${rc[k]?'<small> '+fmtT(rc[k])+'</small>':''}</button>`).join('')+'</div><p style="margin:2px 0;color:var(--mu);font-size:12px">'+(TRACKS[CURT].single?'3-2-1 geri sayım · start çizgisinden çık, tam bir tur atıp çizgiyi tekrar geçince süre durur · '+TRACKS[CURT].n+' ≈ '+(GOALS[TRG].len/1000).toFixed(1).replace('.',',')+' km':'3-2-1 geri sayım · start çizgisinden çık, turu bitirip çizgiyi tekrar geçince süre durur. Südschleife ≈ 7,7 km, Nordschleife ≈ 20,8 km · gidilecek yol yeşil oklarla ve mini haritada gösterilir; Süd/Nord seçiminde diğer pistin yolu kapatılır')+'</p>';
  if(TRM=='tour')h+=`<div class="row2"><span>Oyuncu sayısı (2-50)</span><select id="tn">${Array.from({length:49},(_,i)=>i+2).map(n=>`<option ${n==TS.n?'selected':''}>${n}</option>`).join('')}</select></div><div class="nm">`+TS.names.slice(0,TS.n).map((n,i)=>`<input class="tnm" data-i="${i}" maxlength="14" value="${n}">`).join('')+'</div><button data-a="autofill" style="width:100%;margin-top:4px">İsimleri otomatik doldur</button><p style="margin:4px 0;color:var(--mu);font-size:12px">Her oyuncu sırayla yarışır · sıralama en kısa süreye göre · isteyen oynar, isteyen AI ile simüle eder</p>';
  return h}
-function toRoad(){const t=TK;if(!t)return;const s=t.safe&&t.safe.length?t.safe[0]:null;if(!s){placeStart(TRK.si);return}t.x=s.x;t.z=s.z;t.y=s.y+.4;t.cy=t.y;t.yaw=t.cyaw=s.yaw;t.sp=0;t.vx=t.vz=t.vy=0;t.air=0;t.off=0;t.stuck=0;t.nogr=0;t.tyf=undefined;t.bc=0}
+function toRoad(){const t=TK;if(!t)return;const s=t.safe&&t.safe.length?t.safe[t.safe.length-1]:null;if(!s){placeStart(TRK.si);return}t.x=s.x;t.z=s.z;t.y=s.y+.4;t.cy=t.y;t.yaw=t.cyaw=s.yaw;t.sp=0;t.vx=t.vz=t.vy=0;t.air=0;t.off=0;t.stuck=0;t.nogr=0;t.tyf=undefined;t.bc=0}
 function goTrack(){snd();clearG();PL=[];G=null;T=null;eng(0);const o=S.own[S.sel],c=CARS[S.sel],w=mkTW();use(w);
  if(TK){try{deepDispose(TK.car)}catch(e){}}
  {const lt_=!!TRACKS[CURT].light;w.sun.shadow.bias=lt_?-.0008:-.0004;w.sun.shadow.normalBias=lt_?.08:.05;w.cam.near=lt_?1.2:.6;w.sun.intensity=lt_?1.15:1.05;w.sc.traverse(o=>{if(o.isHemisphereLight){o.intensity=lt_?.6:.55;o.groundColor.setHex(lt_?0x7a7d82:0x5a5d62)}})}{const ex_=isFinite(TRK.ext)&&TRK.ext>200?TRK.ext:6000,fr=Math.min(9000,Math.max(3500,ex_*.9));w.cam.far=fr;w.cam.updateProjectionMatrix();w.sc.fog.far=fr*.95;w.sc.fog.near=Math.min(Math.max(1200,ex_*.35),fr*.55);} // sis başlangıcı HER ZAMAN bitişinden küçük (aksi halde ekran tamamen açık mavi olur) // harita tamamen görünsün
- PXR=Math.min(1.25,PXM());ren.setPixelRatio(PXR);if(comp)comp.setPixelRatio(PXR);rs(); // pist modunda daha keskin görüntü
+ PXR=PXM();ren.setPixelRatio(PXR);if(comp)comp.setPixelRatio(PXR);rs(); // pist modunda daha keskin görüntü
  if(!w.under){const cx=TRK.minX+TRK.nx*TRK.cs/2,cz=TRK.minZ+TRK.nz*TRK.cs/2,pl=new THREE.Mesh(new THREE.PlaneGeometry(TRK.ext*4,TRK.ext*4),new THREE.MeshBasicMaterial({color:0x3a4630}));pl.rotation.x=-Math.PI/2;pl.position.set(cx,TRK.minY-3,cz);pl.frustumCulled=false;pl.matrixAutoUpdate=false;pl.updateMatrix();w.sc.add(pl);w.under=pl} // kenarlardan harita altı görünmesin
  w.stage.visible=false;while(w.stage.children.length)w.stage.remove(w.stage.children[0]); // garaj platformu / yeşil halka pist sahnesinde YOK
  if(TRK.root&&!TRK.root.parent)w.sc.add(TRK.root);
@@ -1308,14 +1316,15 @@ function leaveTrack(){if(!TK)return;TK.on=0;ren.shadowMap.autoUpdate=true;TRK.ba
 $('#tro').onclick=()=>toRoad();$('#tcm').onclick=()=>{CAMV=(CAMV+1)%3;if(TK)TK.cd=TK.ch=TK.cf=0};$('#tbk').onclick=()=>toGarage();$('#tgar2').onclick=()=>{if(mode=='game'){PL.forEach(g=>{g.over=g.over||'garaj';g.pause=1});toGarage()}};$('#trs').onclick=()=>{if(TK){TRK.auto=false;if(TK.race)TK.race=newRace();placeStart(TRK.si)}};$('#tnx').onclick=()=>{if(TK){TRK.auto=true;TRK.si++;placeStart(TRK.si)}};
 // Serbest sürüş fiziği: araç haritada 360° döner; hız vektörü yön açısından türetilir (ileri = yerel -Z)
 const CAMVS=[{d:7,h:2.5,fov:60,look:7,lh:1.2},{d:11,h:4.4,fov:58,look:9,lh:1.4},{d:3.7,h:1.3,fov:66,look:10,lh:1.1}];let CAMV=0;
+const _ek=x=>1-Math.exp(-x);
 function updTrack(dt,last){const t=TK;if(!t||!t.on||!TRK.off)return;if(!isFinite(t.x+t.y+t.z+t.yaw+t.sp+t.cy)){placeStart(TRK.si);return}const k=keys,lk=t.race&&t.race.st==='count',gas=!lk&&(k.ArrowUp||k.KeyW),br=!lk&&(k.ArrowDown||k.KeyS),Lf=!lk&&(k.ArrowLeft||k.KeyA),Rt=!lk&&(k.ArrowRight||k.KeyD),u=t.u,c=t.c;
  const J=(JOY.on&&!lk)?JOY:null;let th=gas?1:0,bk=br?1:0;if(J){if(J.y>.02)th=Math.max(th,J.y);else if(J.y<-.02)bk=Math.max(bk,-J.y)}
  gxStep(t.gx,dt,t.sp,bk>0?0:th,bk);
  if(bk>0){if(t.sp>1)t.sp-=u.brake*bk*dt;else t.sp-=12*bk*dt}else if(th>0){if(t.sp<0)t.sp+=u.brake*dt;else t.sp+=accOf(t.sp,u,th,t.gx.pf)*dt}else t.sp-=Math.sign(t.sp)*Math.min(Math.abs(t.sp),(4+Math.abs(t.sp)*.025)*dt);
  t.sp=cl(t.sp,-30,u.top);t.mx=Math.max(t.mx,t.sp);if(!t.air)t.sp-=Math.sin(t.pt)*9.81*3.6*dt*.7; // yokuş yukarı yavaşlatır, aşağı hızlandırır
  // direksiyon: Y rotasyonu; hız arttıkça hassasiyet yumuşar, duran araç dönmez
- const dr=cl((Lf?1:0)-(Rt?1:0)-(J?J.x:0),-1,1),av=Math.abs(t.sp),HB=!lk&&!!k.Space&&av>8;t.hb=(t.hb||0)+((HB?1:0)-(t.hb||0))*Math.min(1,dt*(HB?10:2.5));if(HB)t.sp-=Math.sign(t.sp)*14*dt; // el freni: arka tutuş geçici düşer (drift)
- t.st+=(dr-t.st)*Math.min(1,dt*(dr?5:8));
+ const dr=cl((Lf?1:0)-(Rt?1:0)-(J?J.x:0),-1,1),av=Math.abs(t.sp),HB=!lk&&!!k.Space&&av>8;t.hb=(t.hb||0)+((HB?1:0)-(t.hb||0))*_ek(dt*(HB?10:2.5));if(HB)t.sp-=Math.sign(t.sp)*14*dt; // el freni: arka tutuş geçici düşer (drift)
+ t.st+=(dr-t.st)*_ek(dt*(dr?5:8));
  const rate=2.3*(.8+.3*u.grip)*Math.min(1,av/8)/(1+Math.pow(av/85,1.5));const bet=t.bet||0,abt=Math.abs(bet),ctr=(bet*t.st<0)?Math.min(1,Math.abs(t.st)):0; // ctr: kontra direksiyon (kayma yönüne doğru kırma)
  t.yaw+=t.st*rate*(1+.45*t.hb)*dt*(t.sp>=0?1:-1);
  if(t.sp>12&&!t.air)t.yaw-=bet*(.5+2.6*ctr+Math.max(0,abt-.7)*7)*Math.min(1,av/25)*dt; // kayma açısını dengeler, spin'e izin vermez
@@ -1323,7 +1332,7 @@ function updTrack(dt,last){const t=TK;if(!t||!t.on||!TRK.off)return;if(!isFinite
  const gq=(1-.86*t.hb)*(1-.32*cl((av-70)/130,0,1)*Math.min(1,Math.abs(t.st)*1.3))*((th>.3&&abt>.15)?.8:1)*(1+1.2*ctr); // yanal tutuş: hız+direksiyonla kademeli kopar, gazla sürer, kontra direksiyonla toparlanır
 
  const sinY=Math.sin(t.yaw),cosY=Math.cos(t.yaw),fx=-sinY,fz=-cosY,rx=cosY,rz=-sinY,vf=t.sp/3.6,dv=t.vx*fx+t.vz*fz,kk=Math.exp(-dt*(3+u.grip*4)*gq);
- t.vx=fx*vf+(t.vx-fx*dv)*kk;t.vz=fz*vf+(t.vz-fz*dv)*kk;{const vl=t.vx*rx+t.vz*rz,lat=Math.abs(vl),s1=cl((Math.abs(Math.atan2(vl,Math.max(Math.abs(vf),3)))-.1)/.22,0,1),tg=(t.air||av<12)?0:s1;t.bet=Math.atan2(vl,Math.max(Math.abs(vf),3));AUD.slip+=(tg-AUD.slip)*Math.min(1,dt*8);AUD.sp=av} // x += hız·sin, z += hız·cos (ileri yönü -Z olduğundan işaretli)
+ t.vx=fx*vf+(t.vx-fx*dv)*kk;t.vz=fz*vf+(t.vz-fz*dv)*kk;{const vl=t.vx*rx+t.vz*rz,lat=Math.abs(vl),s1=cl((Math.abs(Math.atan2(vl,Math.max(Math.abs(vf),3)))-.1)/.22,0,1),tg=(t.air||av<12)?0:s1;t.bet=Math.atan2(vl,Math.max(Math.abs(vf),3));AUD.slip+=(tg-AUD.slip)*_ek(dt*8);AUD.sp=av} // x += hız·sin, z += hız·cos (ileri yönü -Z olduğundan işaretli)
  const ox_=t.x,oz_=t.z,M_=TRK.meshes,free=(x,z)=>{if(!TRK.rr)return true;for(const q of[[0,0],[c.W*.45,c.L*.45],[-c.W*.45,c.L*.45],[0,-c.L*.4]]){const h=groundAt(x+rx*q[0]+fx*q[1],z+rz*q[0]+fz*q[1],t.y+1.5);if(!h){if(!t.air)return false;continue}if(M_[h.m].blk||h.y-t.y>1.8||(!t.air&&h.y<t.y-2.6))return false}return true},was=TRK.rr&&free(ox_,oz_);
  // Yatay çarpışma AKTİF: hareket yönünde 3 yatay ışın (ön-sol/orta/ön-sağ), yalnızca görünür harita mesh'lerine; çarpınca durur/sekme yapar
  {const spd=Math.hypot(t.vx,t.vz),ox0=t.x,oz0=t.z,MG=.08,oy=t.y+(TRACKS[CURT].wallY||(CURT==='lm'?.5:TRACKS[CURT].light?1.0:.7));let moved=false,hit=false;
@@ -1333,12 +1342,12 @@ function updTrack(dt,last){const t=TK;if(!t||!t.on||!TRK.off)return;if(!isFinite
     {const bx0=ox0+px*bo,bz0=oz0+pz*bo,gx=-wz,gz=wx,P_=[];for(const s_ of [-1.1,1.1]){const h=wallHit(bx0+gx*s_,oy,bz0+gz*s_,dx,dz,best.t+2.5);if(h)P_.push([bx0+gx*s_+dx*h.t,bz0+gz*s_+dz*h.t])}
      if(P_.length==2){let lx=P_[1][0]-P_[0][0],lz=P_[1][1]-P_[0][1];const ll=Math.hypot(lx,lz);if(ll>.3){let nx=-lz/ll,nz=lx/ll;if(nx*dx+nz*dz>0){nx=-nx;nz=-nz}if(nx*wx+nz*wz>.2){wx=nx;wz=nz}}}} // makro bariyer doğrultusu: direk/ray ucu yüzeylerinin dik normali değil, iki komşu çarpma noktasından geçen duvar çizgisi
     const pen=rr+MG-best.t,mv=Math.min(step,Math.max(0,best.t-rr-MG));t.x+=dx*mv;t.z+=dz*mv;
-    if(pen>0){const pu=Math.min(.3,pen);t.x+=wx*pu;t.z+=wz*pu} // güvenlik payı (MG): uzun sürtünmede bile duvarın içine sızmaz
+    if(pen>0){const pu=Math.max(0,Math.min(pen,.1-(t.pf||0)));t.pf=(t.pf||0)+pu;t.x+=wx*pu;t.z+=wz*pu} // güvenlik payı (MG): uzun sürtünmede bile duvarın içine sızmaz
     const rem=step-mv,tx_=-wz,tz_=wx,sd=dx*tx_+dz*tz_;if(rem>1e-4&&Math.abs(sd)>.05){const sx_=tx_*sd*rem,sz_=tz_*sd*rem,sl=Math.hypot(sx_,sz_);if(!wallHit(t.x,oy,t.z,sx_/sl,sz_/sl,sl+c.L*.5+MG)){t.x+=sx_;t.z+=sz_}} // kalan hareket duvar boyunca kayar
     moved=true;const vn=t.vx*wx+t.vz*wz;if(vn<0){t.vx-=vn*wx;t.vz-=vn*wz;const imp=Math.min(1,-vn/Math.max(spd,1));
      if(!t.wc){t.sp*=1-.55*imp*imp;if(-vn>6){beep(90,.15,.1);t.shk=Math.max(t.shk||0,Math.min(1.5,-vn/8))}} // ilk temas: açıya bağlı kayıp (sıyırma ≈ 0, kafa kafaya %55)
      t.sp*=Math.exp(-dt*(.5+3.5*imp*imp)); // temas sürtünmesi: alt adım sayısından bağımsız (dt tabanlı), 0 km/s'ye kilitlenmez
-     if(imp>.15&&t.sp>8){const sg=sd<0?-1:1,tg=Math.atan2(-tx_*sg,-tz_*sg);t.yaw+=wrapPI(tg-t.yaw)*Math.min(1,dt*1.6*imp)}}}} // burun duvara paralelleşir: takılmadan sıyırır
+     if(imp>.15&&t.sp>8){const sg=sd<0?-1:1,tg=Math.atan2(-tx_*sg,-tz_*sg);t.yaw+=wrapPI(tg-t.yaw)*_ek(dt*1.6*imp)}}}} // burun duvara paralelleşir: takılmadan sıyırır
   if(!moved){t.x+=t.vx*dt;t.z+=t.vz*dt}
   t.wc=hit;
   // CCD: eski→yeni konum, merkez + iki yan noktadan iki yükseklikte; duvar kesilirse hareket iptal, duvara paralel bileşen korunur (ince armco'dan tünelleme yok)
@@ -1347,34 +1356,34 @@ function updTrack(dt,last){const t=TK;if(!t||!t.on||!TRK.off)return;if(!isFinite
   const dd=Math.hypot(t.x-ox0,t.z-oz0);t.dist+=dd;if(t.sp>3)t.score+=dd*(1+Math.floor(t.sp/40)*.2);t.t+=dt} // PUAN: mesafe × hız çarpanı (her 40 km/s için +%20)
  raceTick(t,dt);if(!t.on)return;routeUpd(t,dt);
  // Yol dışı engeli: dağ/taş/çimen malzemesine ya da dik basamağa girmek yasak (yoldayken); kenarda kayar, gerekirse durur
- if(was&&!free(t.x,t.z)){const ddx=t.x-ox_,ddz=t.z-oz_;if(free(ox_+ddx,oz_)){t.z=oz_;t.sp*=.985}else if(free(ox_,oz_+ddz)){t.x=ox_;t.sp*=.985}else{t.x=ox_;t.z=oz_;if(t.sp>25&&!(t.bc>0))beep(90,.15,.1);t.sp*=Math.exp(-dt*4);t.vx*=.7;t.vz*=.7;t.stuck=(t.stuck||0)+dt;if(t.stuck>2.5&&th>.1){TRK.rr=false;TRK.note='yol kısıtı kapandı (B ile aç)'}}t.bc=.3}else t.stuck=0;if(t.bc>0)t.bc-=dt;
+ if(was&&!free(t.x,t.z)){const ddx=t.x-ox_,ddz=t.z-oz_;if(free(ox_+ddx,oz_)){t.z=oz_;t.sp*=Math.exp(-dt*.6)}else if(free(ox_,oz_+ddz)){t.x=ox_;t.sp*=Math.exp(-dt*.6)}else{t.x=ox_;t.z=oz_;if(t.sp>25&&!(t.bc>0))beep(90,.15,.1);t.sp*=Math.exp(-dt*2);t.vx*=.85;t.vz*=.85;t.stuck=(t.stuck||0)+dt;if(t.stuck>2.5&&th>.1){TRK.rr=false;TRK.note='yol kısıtı kapandı (B ile aç)'}}t.bc=.3}else t.stuck=0;if(t.bc>0)t.bc-=dt;
  // Yola yapışma: boyuna 7 × enine 3 = 21 nokta, ±10 m'lik üçgen ağırlıklı uzamsal süzgeç + alçak geçiren zaman süzgeci (eklerde zıplama/titreme olmaz); araç zeminin altına geçmez; boşlukta düşmez
  const hs=Math.hypot(t.vx,t.vz),LT5=!!TRACKS[CURT].light,yt=t.y+(LT5?.65:1.5);let hc,GC=null;
  if(LT5){GC=t.gc;if(!GC||Math.abs(t.x-GC.x)+Math.abs(t.z-GC.z)>.35||Math.abs(t.y-GC.y)>.3||Math.abs(wrapPI(t.yaw-GC.yaw))>.04){ // 5 nokta: merkez + 4 köşe (±W·.45, ±max(L/2,3) m); araç .5 m / .04 rad oynamadıkça önbellekten
    const h0=groundAt(t.x,t.z,yt)||groundAt(t.x,t.z,t.y+80);GC=t.gc={x:t.x,z:t.z,y:t.y,yaw:t.yaw,hc:h0};
-   if(h0){const dz=Math.max(c.L*.5,3),dw=c.W*.45,sm=(a,b)=>{const q=groundAt(t.x+rx*a+fx*b,t.z+rz*a+fz*b,yt+Math.max(0,b)*.3);return q&&Math.abs(q.y-h0.y)<.25+Math.abs(b)*.12?q.y:h0.y},FL=sm(-dw,dz),FR=sm(dw,dz),BL=sm(-dw,-dz),BR=sm(dw,-dz);
+   if(h0){const dz=c.L*.45,dw=c.W*.45,sm=(a,b)=>{const q=groundAt(t.x+rx*a+fx*b,t.z+rz*a+fz*b,yt+Math.max(0,b)*.3);return q&&Math.abs(q.y-h0.y)<.25+Math.abs(b)*.12?q.y:h0.y},FL=sm(-dw,dz),FR=sm(dw,dz),BL=sm(-dw,-dz),BR=sm(dw,-dz);
     GC.ty0=(h0.y*2+FL+FR+BL+BR)/6;GC.yF=(FL+FR)/2;GC.yB=(BL+BR)/2;GC.yL=(FL+BL)/2;GC.yR=(FR+BR)/2;GC.pd=2*dz;GC.gF=(GC.yF-GC.yB)/(2*dz);GC.gR=(GC.yR-GC.yL)/(2*dw);GC.fx=fx;GC.fz=fz;GC.rx=rx;GC.rz=rz}}
   hc=GC.hc}else hc=groundAt(t.x,t.z,yt)||groundAt(t.x,t.z,t.y+80);
- if(hc){t.nogr=0;let sy=0,sw=0,fs=0,fn=0,bs=0,bn=0,ls=0,ln=0,rs=0,rn=0;
-  if(!LT5)for(const li of[-5,-3,-1,0,1,3,5]){const zb=li*2;for(let ci=-1;ci<=1;ci++){const q=(li==0&&ci==0)?hc:groundAt(t.x+rx*ci*c.W*.45+fx*zb,t.z+rz*ci*c.W*.45+fz*zb,yt+Math.max(0,zb)*.3),y=q&&Math.abs(q.y-hc.y)<.5+Math.abs(zb)*.3?q.y:hc.y,w=(ci==0?2:1)*(1-Math.abs(li)/7);sy+=y*w;sw+=w;
+ AUD.off=!!(hc&&!t.air&&TRK.meshes[hc.m]&&TRK.meshes[hc.m].blk);if(hc){t.nogr=0;let sy=0,sw=0,fs=0,fn=0,bs=0,bn=0,ls=0,ln=0,rs=0,rn=0;
+  if(!LT5)for(const li of[-5,-3,-1,0,1,3,5]){const zb=li*c.L*.09;for(let ci=-1;ci<=1;ci++){const q=(li==0&&ci==0)?hc:groundAt(t.x+rx*ci*c.W*.45+fx*zb,t.z+rz*ci*c.W*.45+fz*zb,yt+Math.max(0,zb)*.3),y=q&&Math.abs(q.y-hc.y)<.5+Math.abs(zb)*.3?q.y:hc.y,w=(ci==0?2:1)*(1-Math.abs(li)/7);sy+=y*w;sw+=w;
     if(li>0){fs+=y;fn++}else if(li<0){bs+=y;bn++}if(ci>0){rs+=y;rn++}else if(ci<0){ls+=y;ln++}}}
-  const ty0=LT5?(GC.gF===undefined?GC.ty0:GC.ty0+GC.gF*((t.x-GC.x)*GC.fx+(t.z-GC.z)*GC.fz)+GC.gR*((t.x-GC.x)*GC.rx+(t.z-GC.z)*GC.rz)):sy/sw,yF=LT5?GC.yF:fs/fn,yB=LT5?GC.yB:bs/bn,yR=LT5?GC.yR:rs/rn,yL=LT5?GC.yL:ls/ln;t.tyf=(t.air||t.tyf===undefined)?ty0:t.tyf+(ty0-t.tyf)*(1-Math.exp(-dt*14));const ty=t.tyf,dy=t.y-ty,drop=.22+hs*dt*.85,hole=!t.air&&hc.y<t.y-2.6; // eğimden kaynaklı düşüş zeminde sayılır
+  const ty0=LT5?(GC.gF===undefined?GC.ty0:GC.ty0+GC.gF*((t.x-GC.x)*GC.fx+(t.z-GC.z)*GC.fz)+GC.gR*((t.x-GC.x)*GC.rx+(t.z-GC.z)*GC.rz)):sy/sw,yF=LT5?GC.yF:fs/fn,yB=LT5?GC.yB:bs/bn,yR=LT5?GC.yR:rs/rn,yL=LT5?GC.yL:ls/ln;t.tyf=(t.air||t.tyf===undefined)?ty0:t.tyf+(ty0-t.tyf)*(1-Math.exp(-dt*14));if(!t.air)t.tyf=cl(t.tyf,ty0-.03,ty0+.03);t.gy=LT5&&GC.gF!==undefined?GC.hc.y+GC.gF*((t.x-GC.x)*GC.fx+(t.z-GC.z)*GC.fz)+GC.gR*((t.x-GC.x)*GC.rx+(t.z-GC.z)*GC.rz):hc.y;const ty=t.tyf,dy=t.y-ty,drop=.22+hs*dt*.85,hole=!t.air&&hc.y<t.y-2.6; // eğimden kaynaklı düşüş zeminde sayılır
   if(t.air){t.vy-=24*dt;t.y+=t.vy*dt;if(t.y<=ty0+.02){if(t.vy<-9){t.sp*=.93;beep(70,.1,.08);t.shk=Math.min(1.5,-t.vy/9)}t.y=ty0;t.air=0;t.vy=0}}
   else if(hole)t.vy=0; // yol kenarı açıklığı/boşluk: araç düşmez, yüksekliğini korur
   else if(dy>drop)t.air=1;
-  else{const ny_=t.y+(ty+.03-t.y)*(1-Math.exp(-dt*(ty>t.y?22:16)));t.vy=cl((ny_-t.y)/Math.max(dt,1e-3),-30,30);t.y=Math.max(ny_,ty0)} // zeminin altına asla geçmez
-  const kp=1-Math.exp(-dt*(t.air?2:5));t.pt+=(cl(Math.atan2(yF-yB,LT5?GC.pd:12),-.5,.5)-t.pt)*kp;t.rt+=(cl(Math.atan2(yR-yL,c.W*.9),-.5,.5)-t.rt)*kp}
+  else{const ny_=t.y+(ty+.03-t.y)*(1-Math.exp(-dt*(ty>t.y?22:16)));t.vy=cl((ny_-t.y)/Math.max(dt,1e-3),-30,30);t.y=Math.max(ny_,ty0,hole?-1e9:t.gy)} // zeminin altına asla geçmez
+  const kp=1-Math.exp(-dt*(t.air?2:5));t.pt+=(cl(Math.atan2(yF-yB,LT5?GC.pd:c.L*.9),-.5,.5)-t.pt)*kp;t.rt+=(cl(Math.atan2(yR-yL,c.W*.9),-.5,.5)-t.rt)*kp}
  else{t.nogr=(t.nogr||0)+dt;if(t.nogr>1.2)toRoad()} // zemin yoksa son güvenli yola dön
  if(t.y<TRK.minY-60)toRoad();
  // güvenli konum kaydı + yol dışında/boşlukta 3,5 sn kalırsa otomatik yola dön
  {const fr=!t.air&&hc&&free(t.x,t.z);if(fr){t.off=0;t.sf=(t.sf||0)+dt;if(t.sf>.5){t.sf=0;(t.safe=t.safe||[]).push({x:t.x,y:t.y,z:t.z,yaw:t.yaw});if(t.safe.length>8)t.safe.shift()}}else if(!t.air){if(Math.abs(t.sp)<6&&th>.1){t.off=(t.off||0)+dt;if(t.off>5)toRoad()}else t.off=Math.max(0,(t.off||0)-dt)}} // yalnızca gerçekten sıkışınca (gaz basılı, <6 km/s, 5 sn) yola dönülür
- const ax=(t.sp-t.psp)/Math.max(dt,1e-3);t.psp=t.sp;t.pa+=(cl(ax*.0011,-.05,.05)-t.pa)*Math.min(1,dt*5);
- const car=t.car;if(t.ry===undefined||Math.abs(t.ry-t.y)>1.5)t.ry=t.y;else t.ry+=(t.y-t.ry)*(1-Math.exp(-dt*30));car.position.set(t.x,t.ry,t.z);car.rotation.order='YXZ';car.rotation.set(t.pt+t.pa,t.yaw,t.rt-t.st*Math.min(1,av/120)*.05);
+ const ax=(t.sp-t.psp)/Math.max(dt,1e-3);t.psp=t.sp;t.pa+=(cl(ax*.0011,-.05,.05)-t.pa)*_ek(dt*5);
+ const car=t.car;if(t.ry===undefined||Math.abs(t.ry-t.y)>1.5)t.ry=t.y;else{t.ry+=(t.y-t.ry)*(1-Math.exp(-dt*30));t.ry=Math.max(t.ry,t.y-.02,t.air?-1e9:(t.gy===undefined?-1e9:t.gy))}car.position.set(t.x,t.ry,t.z);car.rotation.order='YXZ';t.lr=(t.lr||0)+(cl(-t.st*rate*(t.sp/3.6)*.011,-.07,.07)-(t.lr||0))*_ek(dt*4);car.rotation.set(t.pt+t.pa,t.yaw,t.rt+t.lr);
  if(car.userData.tm)car.userData.tm.color.setRGB((bk>.05||HB)?4:.5,(bk>.05||HB)?.3:.06,(bk>.05||HB)?.2:.06);(car.userData.wh||[]).forEach(w=>w.rotation.x-=t.sp/3.6*dt/w.userData.r);
  // Kamera: 3 görünüm (C): takip / uzak / alçak tampon; hızla FOV ve mesafe açılır, kayarken yön hafif kayar, çarpma/iniş sarsıntısı, arazinin içine girmez
  const cam=t.cam,V=CAMVS[CAMV],spd_=Math.abs(t.sp),vl=t.vx*rx+t.vz*rz,vf2=t.vx*fx+t.vz*fz,slip=cl(Math.atan2(vl,Math.max(6,Math.abs(vf2))),-.4,.4);
  t.cyaw+=wrapPI(t.yaw-slip*.35-t.cyaw)*(1-Math.exp(-dt*11));if(Math.abs(t.ry-t.cy)>8)t.cy=t.ry;t.cy+=(t.ry-t.cy)*(1-Math.exp(-dt*7)); // kamera yüksekliği aracın yüksek frekanslı titreşimini izlemez
- const kc=Math.min(1,dt*4);t.cf=V.fov;t.cd=V.d; // hızlandıkça kamera uzaklaşmaz, FOV sabit
+ const kc=_ek(dt*4);t.cf=V.fov;t.cd=V.d; // hızlandıkça kamera uzaklaşmaz, FOV sabit
  t.ch=(t.ch||V.h)+(V.h-(t.ch||V.h))*kc;
  const cfx=-Math.sin(t.cyaw),cfz=-Math.cos(t.cyaw);let sk=0;if(t.shk>0){sk=t.shk;t.shk=Math.max(0,t.shk-dt*3)}
  let cx_=t.x-cfx*t.cd,cz_=t.z-cfz*t.cd;{const bx_=cx_-t.x,bz_=cz_-t.z,bl=Math.hypot(bx_,bz_);if(bl>.5){const h=wallHit(t.x,t.cy+1.2,t.z,bx_/bl,bz_/bl,bl+.3);if(h){const k_=Math.max(1.6,h.t-.35)/bl;cx_=t.x+bx_*k_;cz_=t.z+bz_*k_}}} // kamera duvarın arkasına geçmez (yakın düzlem kırpması/kaybolma yok)
@@ -1387,7 +1396,8 @@ function updTrack(dt,last){const t=TK;if(!t||!t.on||!TRK.off)return;if(!isFinite
    q('#sc').textContent=R_?mm+':'+(ss<10?'0':'')+ss:fmt(t.score);
    q('#di').textContent=R_?(GOALS[R_.goal].n+((()=>{const pg=R_.st=='run'&&cpProg(R_);return pg?' · CP '+pg.i+'/'+pg.n:''})())+(R_.laps.length?' · '+R_.laps.map(l=>l.name.slice(0,3)+' '+fmtT(l.time)).join(' · '):' · '+(t.dist/1000).toFixed(1)+' km')):(mm+':'+(ss<10?'0':'')+ss+' · '+(t.dist/1000).toFixed(2)+' km'+(TRK.note?' · '+TRK.note:''));
    q('#tf').textContent=Math.floor(t.mx)+' km/s';q('#ky').textContent=c.n.replace('Skoda ','')+(R_?'':' · X'+t.x.toFixed(0)+' Z'+t.z.toFixed(0));q('#kmh').textContent=Math.floor(Math.abs(t.sp));if((t.mmf=(t.mmf||0)+1)%2==0)drawMM(t)}}}
-function upd(dt){const g=G;if(g.pause)return;g.t+=dt;if(g.lim&&g.t>g.lim&&!g.over)end('Süre doldu!');const u=g.u,k=keys,ka=(a,b)=>PL.length>1?(g.idx?k[a]:k[b]):(k[a]||k[b]),gas=ka('ArrowUp','KeyW'),br=ka('ArrowDown','KeyS'),L=ka('ArrowLeft','KeyA'),Rr=ka('ArrowRight','KeyD'),hw=g.c.W/2;
+const _bc1=new THREE.Color(),_bc2=new THREE.Color();
+function upd(dt){const g=G;if(g.pause)return;if(!isFinite(g.sp+g.x+g.vx)){g.sp=Math.max(0,+g.sp||0);g.x=isFinite(g.x)?g.x:0;g.vx=0}g.t+=dt;if(g.lim&&g.t>g.lim&&!g.over)end('Süre doldu!');const u=g.u,k=keys,ka=(a,b)=>PL.length>1?(g.idx?k[a]:k[b]):(k[a]||k[b]),gas=ka('ArrowUp','KeyW'),br=ka('ArrowDown','KeyS'),L=ka('ArrowLeft','KeyA'),Rr=ka('ArrowRight','KeyD'),hw=g.c.W/2;
  if(!g.over){const J=(JOY.on&&PL.length<2)?JOY:null;let th=gas?1:0,bk=br?1:0;if(J){if(J.y>.02)th=Math.max(th,J.y);else if(J.y<-.02)bk=Math.max(bk,-J.y)}g.br=bk>.05;gxStep(g.gx,dt,g.sp,bk>0?0:th,bk);
   if(bk>0)g.sp-=u.brake*bk*dt;else if(th>0)g.sp+=accOf(g.sp,u,th,g.gx.pf)*dt;else g.sp-=(4+g.sp*.025)*dt;
   g.sp=cl(g.sp,0,u.top);g.mx=Math.max(g.mx,g.sp);
@@ -1400,7 +1410,7 @@ function upd(dt){const g=G;if(g.pause)return;g.t+=dt;if(g.lim&&g.t>g.lim&&!g.ove
  }else{g.sp=Math.max(0,g.sp-60*dt);gxStep(g.gx,dt,g.sp,0,1)}
  const dz=g.sp/3.6*dt;roadTex.offset.y+=dz/10;railTex.offset.x+=dz/4;g.inv=Math.max(0,g.inv-dt);g.sh=Math.max(0,g.sh-dt);
  const bi=Math.floor(g.dist/1200)%5;if(bi!=g.bi){g.bi=bi;ban(BI[bi].n);beep(660,.15)}
- const B=BI[g.bi];ground.material.color.lerp(new THREE.Color(B.g),dt*.9);sc.fog.color.lerp(new THREE.Color(B.s),dt*.9);
+ const B=BI[g.bi];ground.material.color.lerp(_bc1.setHex(B.g),dt*.9);sc.fog.color.lerp(_bc2.setHex(B.s),dt*.9);
  pool.forEach(it=>{it.g.position.z+=dz;if(it.g.position.z>20)place(it,-1800-R(0,15),g.bi)});
  bpool.forEach(it=>{it.g.position.z+=dz;if(it.g.position.z>40)placeB(it,-1800-R(0,20),g.bi);it.bal.visible=it.g.position.z>-450});
  lpool.forEach(it=>{it.g.position.z+=dz;if(it.g.position.z>20){let zm=0;for(const l of lpool)zm=Math.min(zm,l.g.position.z);placeL(it,zm-27.3,g.bi)}});
@@ -1433,14 +1443,14 @@ function loopBody(t){if(loop.pend){loop.pend=0;ren.setPixelRatio(PXR);if(comp)co
   PL.forEach((g,i)=>{use(g.w);stage.visible=false;G=g;const vw=two?Wd/2:Wd;ren.setViewport(two?i*vw:0,0,vw,Hh);if(two)ren.setScissor(i*vw,0,vw,Hh);cam.aspect=vw/Hh;cam.updateProjectionMatrix();draw1()})}
  else if(mode=='track'){use(TW);{let n=Math.max(1,Math.min(4,Math.ceil(dt*60-.05)));if(TRACKS[CURT].light&&TK&&Math.abs(TK.sp)>120)n=Math.max(n,8); // yüksek hızda 8 alt adım: ince bariyer tek adımda atlanamaz
  if(TK)n=Math.max(n,Math.min(12,Math.ceil(Math.abs(TK.sp)/3.6*dt/.6))); // her alt adımda en çok 0,6 m (CCD)
- for(let i=0;i<n;i++)updTrack(dt/n,i==n-1)}ren.setScissorTest(false);ren.setViewport(0,0,Wd,Hh);cam.aspect=Wd/Hh;cam.updateProjectionMatrix();draw1()}
+ if(TK)TK.pf=0;for(let i=0;i<n;i++)updTrack(dt/n,i==n-1)}ren.setScissorTest(false);ren.setViewport(0,0,Wd,Hh);cam.aspect=Wd/Hh;cam.updateProjectionMatrix();draw1()}
  else{use(WS[0]);ang+=dt*.5;cam.position.set(Math.sin(ang)*8,2.2,Math.cos(ang)*8);cam.lookAt(0,.8,0);ren.setScissorTest(false);ren.setViewport(0,0,Wd,Hh);cam.aspect=Wd/Hh;cam.updateProjectionMatrix();draw1()}
- loop.a=(loop.a||.016)*.95+dt*.05;{const tk_=mode=='track',lo=tk_?.6:.7,ap=()=>{loop.pend=1};loop.cd=(loop.cd||0)-dt;loop.slow=Math.max(0,(loop.slow||0)+(loop.a>.021?dt:-dt*.5));loop.fast=Math.max(0,(loop.fast||0)+(loop.a<.0135?dt:-dt*2));
+ loop.a=(loop.a||.016)*.95+dt*.05;{const tk_=mode=='track',lo=Math.min(PXM(),GFX=='l'?.9:1.15),ap=()=>{loop.pend=1};loop.cd=(loop.cd||0)-dt;loop.slow=Math.max(0,(loop.slow||0)+(loop.a>.021?dt:-dt*.5));loop.fast=Math.max(0,(loop.fast||0)+(loop.a<.0135?dt:-dt*2));
   // kalite denetleyicisi: ani yeniden boyutlandırma ekranı karartıp yanıp söndürür; bu yüzden bekleme süreli, basamaklı ve histerezisli
   if(loop.cd<=0){if(loop.slow>.9&&PXR>lo+.01){PXR=Math.max(lo,PXR-.3);ap();loop.cd=2.5;loop.slow=0}else if(loop.slow>2.2&&comp&&comp.passes[1]&&comp.passes[1].enabled){comp.passes[1].enabled=false;loop.cd=3;loop.slow=0}else if(loop.slow>3&&CMPON&&comp){CMPON=false;loop.cd=3;loop.slow=0;console.log('Düşük FPS: composer kapatıldı (doğrudan render)')}else if(loop.fast>10&&PXR<PXM()-.01){PXR=Math.min(PXM(),PXR+.25);ap();loop.cd=8;loop.fast=0}}}
  }
 // tek görünümde bloom + ACES + vinyet (composer), bölünmüş ekranda doğrudan render (60 FPS için)
-function draw1(){if(ren.shadowMap.enabled===(GFX=='l'))ren.shadowMap.enabled=GFX!='l';const cmp=comp&&CMPON&&PL.length<2&&GFX=='h'; // tonlama yalnızca composer shader'ında; renderer tarafında yok
+function draw1(){if(ren.shadowMap.enabled===(GFX=='l'))ren.shadowMap.enabled=GFX!='l';const cmp=comp&&CMPON&&PL.length<2&&GFX=='h';{const tm=cmp?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;if(ren.toneMapping!==tm){ren.toneMapping=tm;ren.toneMappingExposure=1.05}} // tonlama yalnızca composer shader'ında; renderer tarafında yok
  sc.background.copy(sc.fog.color);if(!cmp)sc.background.convertLinearToSRGB(); // gökyüzü = sis rengi (ufukta kusursuz kaynaşma)
  if(cmp){try{comp.passes[0].scene=sc;comp.passes[0].camera=cam;comp.render();return}catch(e){comp=null}}ren.render(sc,cam)}
 addEventListener('keydown',e=>{if((mode=='game'||mode=='track')&&e.target.tagName!='INPUT'&&(e.code.startsWith('Arrow')||e.code=='Space'))e.preventDefault();keys[e.code]=1;

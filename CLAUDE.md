@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.4-E**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.5-F**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -14,9 +14,10 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.4-E**). Depoda yaln
 - Teslim her zaman **tek parça, çalışan HTML**'dir. Dış kütüphane yalnızca CDN `<script>` ile (three r128, GLTFLoader, EffectComposer, UnrealBloomPass).
 - Önce yedek al (`cp ... backup_vX.Y-Z.html`), sonra Python yama betiğiyle değiştir (`tools/patch_*.py`, `rep(old,new)` her eşleşmenin tam 1 kez olduğunu doğrular).
 - Her değişiklikten sonra: `<script>` içeriğini çıkar → `node --check` → regresyon testleri (aşağıda).
+- **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -81,6 +82,15 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **Tur sayımı**: `TRK.cps=buildCps()` (light: `TRACKS.cp`; Nürburgring: `TRK.rt.sud/nord`'dan 10'ar nokta; Südschleife rotası çıkarılamıyor → o tür için yedek: mesafe + çizgiden ≥%15 pist uzunluğu uzaklaşma). Tur = tüm noktalar sırayla + çizgi ileri yönde (`v·f>0`) + `ld≥minLap`. Sayılmazsa "Tur sayılmadı · kontrol noktası i/n". HUD'da `CP i/n`. Test: `tools/laptest.js` (hile 150× ileri-geri = 0 tur; gerçek = 1; eksik nokta = 0).
 - **Trafik Modu**: `#tb2` içinde `☰ Garaj` (`#tgar2`) → oyuncular `over/pause`, `toGarage()`; `finish()` `mode!=='game'` ise çıkar (gecikmeli sonuç ekranı açılmaz).
 - Başsız test notu: 90 MB üstü GLB'yi `route.fulfill` gövdesiyle vermek tarayıcıyı çökertiyordu (Le Mans/Spa "çökmesi" buydu). `serve.js` >40 MB dosyaları `tools/static.js` (CORS'lu yerel sunucu, port 8766) adresine 302 ile yönlendirir; artık Le Mans/Spa başsız yüklenir (~17–18 s).
+
+### v19.5-F değişiklikleri
+- **Görüntü**: pist modu Yüksek `PXR=PXM()=min(dpr,1.75)`; adaptif alt sınır `min(PXM(), GFX=='l'?0.9:1.15)`; pist doku anizotropisi `min(8,max)`; composer kapalıyken `ren.toneMapping=ACESFilmic` (exposure 1.05), açıkken `NoToneMapping` (`draw1`, yalnız değişince).
+- **Yokuş/zemin**: Nürburgring 21 nokta artık ±`c.L·.45` (eskisi ±10 m), eğim tabanı `c.L·.9`; light 5 nokta köşeleri ±`c.L·.45`. `t.gy` = aracın altındaki zemin (light: önbellek düzleminden). `t.y ≥ t.gy` (boşluk hariç), `t.tyf` ty0'dan en çok ±3 cm geride, görsel `t.ry ≥ max(t.y−.02, t.gy)`.
+- **Duvar itmesi**: kare başına toplam ≤0,1 m (`t.pf`, döngüde her karede sıfırlanır). `toRoad` en güncel güvenli konumu (`t.safe[son]`) kullanır. Nürburgring `rr` bloğu yumuşak sürtünme (`exp(−0,6·dt)` kayma, `exp(−2·dt)` blok).
+- **Sürüş hissi**: `updTrack` içindeki tüm `Math.min(1,dt·k)` → `_ek(dt·k)=1−exp(−dt·k)`; gövde yatışı yanal ivmeden (`t.lr`), eski direksiyon terimi yerine.
+- **smoothRoad (Nürburgring)**: yalnız tek üçgene ait kenarların köşeleri (yol sınırı) kilitli; 24 Taubin turu (eski 64); kayma ±0,12 m (eski ±0,9); normaller kaynaklı köşelerde alan ağırlıklı yumuşatılmış yüzey normali. `buildSkirt` Nürburgring'de zaten 0 parça üretiyordu (dokunulmadı).
+- **Lastik sesi**: asfaltta beyaz gürültü → iki dar bant (1450 Hz Q12, 2150 Hz Q15) + 7,5 Hz LFO frekans titreşimi + 2,6 kHz üstü düşük seviyeli sürtünme (`ETG`); hız/kaymayla frekans kayar. Kum/çakıl (kahverengi gürültü 650 Hz, `ETGR`) yalnız `AUD.off` (aracın altı `blk`) iken. `eng(0)` LFO dahil durdurur.
+- **Temizlik**: trafik `upd()` her kare `new THREE.Color` yerine `_bc1/_bc2`; trafik NaN koruması. Pist döngüsü (`updTrack`/`loopBody`/`drawMM`/`lodCull`) zaten kare başına nesne üretmiyordu.
 
 ## Yükleme ve bellek
 
