@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v22.0-N**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v22.1-O**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v22.0-N**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -157,6 +157,16 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **Dock** `#gdock` (sol alt; mobilde çekmecenin üstünde): 👁 İncele (`body.insp` → menü kayar; toGarage kaldırır), 💡 Farlar (`GH`: `glowMk/fxMk` stage'e geç kurulur, SpotLight stage içinde, `HLC` GT Auto far rengi, stop parlaklığı), 🔊 Gaz Ver (`garRev`: eski egzoz sesi + 1,35 sn titreşim + 3 backfire `popSnd`; menüdeki 🔊 düğmesi de bunu çağırır).
 - **#menu cam panel**: `rgba(12,16,28,.72)` + blur 14 px, masaüstünde 14 px boşluklu yuvarlak yüzen panel, mobilde %56 alt çekmece (tutamak çizgisi); menü içinde koyu tema değişkenleri (`--tx/--mu/--ln/--bg`), seçili düğme mavi.
 - Değişken adı notu: `GC` oyunda zemin önbelleği olarak var; garaj kamerası durumu `SHC`, ön ayarlar `SHP`.
+### v22.1-O — GT7 arayüz/merkez mimarisi (`tools/patch_v221.py`; fizik, pistler, AI, `S` yapısı ve `shBuild` değişmedi)
+- **Ekran yönlendirici**: eski tek panel `uiOld()` olarak duruyor (kullanılmıyor; `SCRH` tanımsızken yedek). Yeni `ui()` → `SCRH[SCR]()` (`var SCR` = `hub|world|garage|tune|gtauto|shop|traffic`, ilk açılış `hub`), `body.scr-*` sınıfı, `gtBar()`. Tüm düğmeler mevcut `data-a` eylemlerini kullanır (satın al/tak/ayar mantığı aynı); yeni eylemler `scr:` (ekran; shop'ta `tab='s'`+`pv`, world'de `KIND='track'`, traffic'te `KIND='traffic'`), `tcat:`, `gat:`, `qs` (⚙ hızlı ayar = `ctlUI()`), `glt` (garaj farı), `insp`, `wtrk:` (harita kartı → `switchTrack`). Durum değişkenleri `var` (TDZ yok): `TCAT, GAT, QSOPEN, SHW, LASTSCR`.
+- **Üst bar `#gtbar`** (46 px, yalnız `body.gar`): sol logo `GT/SKODA` + sürüm + 🏠 Ana Merkez + ekran adı; orta kasa (altın ₺), araç adı + `HP / kg`, beyaz PP rozeti; sağ günlük maraton, 🎟 bilet, Lv halkası (`colLv()`, conic-gradient), saat (`#gclk`, 15 sn), ⚙. Tıklama `#menu.onclick`'e devredilir. Mobilde yazılar kısalır (390 px'e sığar, ölçüldü).
+- **Ana Merkez** `hub`: Showroom üstünde 6 pin (`HUBP`: Dünya Pistleri, Garajım, Tuning Shop, GT Auto, Brand Central, Trafik); mobilde 3×2 alt ızgara. `#menu` tam ekran, `pointer-events:none` (pinler `.pe`), 360° sürükleme çalışır.
+- **Dünya Pistleri** `world`: `MAPSVG` (eşdikdörtgen lon −12..45, lat 34..62 → 1000×600; Avrupa, İngiltere, İrlanda, İskandinavya, Anadolu, adalar; `/tmp` `mapgen.py` ile üretildi) + `WTR` pin/kart (bayrak, uzunluk, `cupMini` kupa durumu). Sağ panel (mobilde alt): `trackModeUI()` (pist/mod/hedef/AI/kupa/saat-hava) + `startLbl()` düğmesi.
+- **Tuning Shop** `tune`: kırmızı şerit, kategoriler `TCATS()` (7 parça grubu + Motor Swap + Şanzıman + Lastikler + Kurulum=`setUI`), kart ızgarası (`partCards/engCards/gbCards/tireCards`: ikon, ad, etki, fiyat/✓ Takılı/Sahip), sağda `specCard` (PP + `sbars`). **Garajım/Brand Central**: `carCard` (SVG silüet aracın rengiyle, PP rozeti, HP/kg/hız, fiyat/Sahip), masaüstü 3 / mobil 2 sütun; Garajım'da kurulum A/B/C ve 👁 3B İncele.
+- **GT Auto** `gtauto`: sarı rozet, alt 6'lı kare dock (Boya, Plaka, Arka Kanat, Far Rengi, Yarış Şeridi, Egzoz Testi; seçili `#ffd23f`), üstünde seçenek şeridi. Kamera `scrCam()` (`shSec` artık bunu döndürür): tune → front, gtauto plate/wing/exh → rear, light → front.
+- **Kamera çerçevesi** `shView`: panel ekranlarında masaüstü `SHW/2` sola (`SHW` = panel genişliği, ui sonunda ölçülür), mobil `.28·Hh−23` yukarı; hub −23 (üst bar), gtauto +57; world'de ofset yok.
+- **Yarış HUD (yalnız `min-width:701px` ve `pointer:fine`)**: `#spd` alt orta, `#tmap` sağ üst (top 94), `#pos` sol (top 150, kule üstü), `#mfd` top 250, `#pitb` top 42%, `#brk` bottom 30%, `#slp` bottom 40%. Dokunmatik/dikey düzen aynen. Ölçüm 1200×700: çakışma 0.
+- Ek düzeltmeler: `sbars`/kartlarda HP yuvarlanır; `vaApply` sınır kutusu yalnız görünür mesh'lerden ve `c.L/c.W` ile kırpılır (karbon kanat artık gövdede).
 
 ## Yükleme ve bellek
 
