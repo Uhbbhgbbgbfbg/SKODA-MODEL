@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.3-D**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.4-E**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -14,8 +14,9 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.3-D**). Depoda yaln
 - Teslim her zaman **tek parça, çalışan HTML**'dir. Dış kütüphane yalnızca CDN `<script>` ile (three r128, GLTFLoader, EffectComposer, UnrealBloomPass).
 - Önce yedek al (`cp ... backup_vX.Y-Z.html`), sonra Python yama betiğiyle değiştir (`tools/patch_*.py`, `rep(old,new)` her eşleşmenin tam 1 kez olduğunu doğrular).
 - Her değişiklikten sonra: `<script>` içeriğini çıkar → `node --check` → regresyon testleri (aşağıda).
+- **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -36,12 +37,13 @@ Her pist aynı yükleme/ölçek/çarpışma/başlangıç hattından geçer; yaln
 | Anahtar | Ad | Ölçek | Başlangıç `pos` (ölçek sonrası uzay) | `rot` | Tur | Notlar |
 |---|---|---|---|---|---|---|
 | `nur` | Nürburgring | 1.0 | `[-1658,2369,-85]` | 2.28 | Süd/Nord/Tüm (minLap 3000, split 14000) | `route:true`, tüm Nürburgring'e özel sistemler (rota okları, tabelalar, smoothRoad, underlay, skirt) |
-| `lm` | Le Mans (1989) | **0.30** | `[-3879*.30, 10.6*.30, -5729*.30]` | `(−0.037+π)+π` ≈ −0.037 (kuzey/−Z) | tek tur 4088 m, minLap 1700 | `light`, `big`, `roadRe:/^LOGOWLACO\.002(_26|_80|_27)?$/` |
-| `spa` | Spa-Francorchamps (2022) | 1.0 | `[-317,21.4,-739]` | 0.57 | tek tur 7004 m, minLap 2800 | `light`, `big` |
-| `ist` | İstanbul Park | 1.0 | `[-127.9,40.0,381.8]` (start köprüsü altı, şerit ortası) | −1.344 (ileri ≈ (0.974,−0.225), T1'e) | tek tur 5338 m, minLap 2000 | `light`, `big`, `anc`, `roadRe:/^fence_green_small_c_017_13$/`, `soft`, `wallH .25`, `wallY .5` |
+| `lm` | Le Mans (1989) | **0.30** | `[-3879*.30, 10.6*.30, -5729*.30]` | `(−0.037+π)+π` ≈ −0.037 (kuzey/−Z) | tek tur **13535 m** (v19.4: ölçüldü, oyun içi pist gerçek boyutta; eski 4088 yanlıştı), minLap 8000, 15 kontrol noktası | `light`, `big`, `roadRe:/^LOGOWLACO\.002(_26|_80|_27)?$/` (yol malzemeleri v19.4'ten beri katı değil) |
+| `spa` | Spa-Francorchamps (2022) | 1.0 | `[-317,21.4,-739]` | 0.57 | tek tur 7004 m, minLap 4200, 13 kontrol noktası | `light`, `big`, `wallH .25`, `wallY .5`, `softRe`, `mmRe` (v19.4) |
+| `ist` | İstanbul Park | 1.0 | `[-127.9,40.0,381.8]` (start köprüsü altı, şerit ortası) | −1.344 (ileri ≈ (0.974,−0.225), T1'e) | tek tur 5338 m, minLap 3200, 13 kontrol noktası | `light`, `big`, `anc`, `roadRe:/^fence_green_small_c_017_13$/`, `soft`, `wallH .25`, `wallY .5` |
 
 Alanlar: `n` ad, `mb` boyut etiketi, `file`/`alt`/`re`/`re3` (depoda dosya bulma), `pos`/`rot`, `race`, `goals`, `route`, `single`, `light`, `big`, `scale`, `roadRe`.
 İsteğe bağlı (v19.2-C, şimdilik yalnızca `ist`): `anc` (ad tabanlı kurallar malzeme adı yerine mesh'in ilk anlamlı **ata düğüm adına** bakar: `tagAnc` → `o.userData.anc`; `lightCut` yalnızca gerçek alfa/`alphaTest`'e bakar; `meshSolid` = `soft` ile eşleşmeyen her şey katı), `soft` (katı olmayan ata adları), `wallH` (`isWall` min. üçgen yüksekliği), `wallY` (`wallHit` ışın yüksekliği). Tanımsızsa eski Le Mans/Spa/Nürburgring değerleri aynen kullanılır.
+v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr` (yarıçap m), `softRe` (light: malzeme/mesh adı eşleşirse katı değil), `mmRe` (mini harita yalnızca bu malzemeler). Bu alanlar `Object.assign(TRACKS.x,{…})` ile TRACKS tanımının hemen altında.
 `pos` **ölçek uygulandıktan sonraki** koordinattır (ham × scale). Yön kuralı: ileri = `(-sin yaw, -cos yaw)`.
 
 ### `light` (Le Mans + Spa) davranışı
@@ -62,6 +64,23 @@ Alanlar: `n` ad, `mb` boyut etiketi, `file`/`alt`/`re`/`re3` (depoda dosya bulma
 - Duvar üçgeni yükseklikleri: armco bandı ~0,3 m (Spa'nın 1,1 m eşiğiyle turuncu armco hiç duvar olmuyordu) → `wallH .25`, `wallY .5`.
 - Alfa dokular glTF'de `MASK` (ağaç yaprakları, tel çit, tribün): `lightCut` bunları `alphaTest .45` yapar, diğerlerine dokunmaz.
 - Start köprüsü (`ist_start_gantry_a`) ≈ (−126.4, 37.9, 388.2); şerit ~15 m, merkez (−127.9, 381.8), y 40.0. T1 yokuş aşağı (40 → 36 m) → saat yönü tersi yönü doğrulandı.
+
+### v19.4-E düzeltmeleri (Android geri bildirimi; kök nedenler başsız oyun içi yoklamayla bulundu)
+- **Yoklama yöntemi**: `tools/probe.js` (`PTS='[[x,z,"ad"]]'`): o noktadaki tüm zemin katmanları (çakışan yüzey), 8 m içindeki duvar üçgenleri (zemine göre y, mesh/malzeme), 16 yön `wallHit`, 4 ekran görüntüsü. `mstat.js` (mesh başına duvar üçgeni/dik alan), `grid.js` (yükseklik/malzeme kesiti), `raster.js` (2 m üstten yol rasteri → `cline.py`/`snapcp.py` ile çevrimdışı orta çizgi ve kontrol noktası).
+- **Nürburgring X-1863 Z-247**: `Road_Diffuse`/`Groove.003` kenar üçgenleri (0,26–0,9 m) ve `hedge.001` bitki düzlemleri duvar sayılıyordu → testere dişi kenar, 0 km/s. Nürburgring `meshSolid`: `road_diffuse|road_tarmac|dirty_road|asphalt_lines|groove*|skids|tires_pud|track_side|curb|hedge|vegetation|tree*` malzemeleri katı değil. Koyu üçgen lekeler: smoothRoad yolu düzleştiriyor ama `Groove/skids` çıkartmalarını değil → `nurDecals()` çıkartma köşelerini yolun 2 cm üstüne oturtur + polygonOffset(-1,-2).
+- **Nürburgring köprü korkuluğu**: `bridges.001`/`guardrail.001` atlaslarında çıtalar siyah zemin üzerinde, alfa kaybolmuş (DDS maskesi) → `nurRailAlpha()` siyahı (max RGB ≤14) şeffaf yapar, `alphaTest .5`.
+- **Le Mans X-988 Z-2096**: asfalt ile `Merged_materials` aynı düzlemde (21,568) → `fixCoplanar()` (light): yol üçgeni altında ±3 cm çakışan malzemeleri bulur; mat/gri olanı geri (polygonOffset +1,+2), parlak/doygun (çizgi/bordür) olanı öne.
+- **Le Mans X583 Z2041**: armco boyunca sürerken araç yola taşan **ağaç billboard düzlemlerine** (`_96/_95/_97/_29/_84-86/_76`, alfa kesmeli + yeşil) kafa kafaya çarpıp 0 km/s'ye kilitleniyordu. Kural (light, `anc` yok): `alphaTest>0` ve yeşil doku (`vegM`, `g>r·1.06 && g>b·1.12`) → katı değil; gri tel çit ve armco katı kalır. Ayrıca temas normali tek üçgenden değil, temas noktasının ±1,1 m yanından atılan iki ışının çarptığı noktalardan geçen **makro bariyer çizgisinden** alınır (direk/uç yüzeyinin dik normali "kafa kafaya" sanılmaz).
+- **Spa X295 Z1056**: armco bandı (~0,3 m) 1,1 m eşikte duvar değildi → `wallH .25`, `wallY .5`. Hayalet duvarlar: ağaç billboard'ları (~710 bin duvar üçgeni), yol/zemin malzemeleri → `softRe`.
+- **Spa X-436 Z-948**: `walls.001` (1,22 m) tepesi zemin sayılıp tırmanılıyordu → light pistlerde zemin en çok `t.y+0.65` m yukarıda aranır.
+- **Spa mini harita**: asıl asfalt (`carpet-full`, `groove*`) `rd` değildi, `Parking/metals1/marshal-post` rd idi → `mmRe` ile yalnızca yarış yüzeyi.
+- **Çarpışma (tüm pistler)**: tek tip yumuşak kayma: duvara `MG=.08` m güvenlik payıyla yaklaşır, içeri sızarsa normal boyunca ≤0,3 m itilir, kalan hareket duvar boyunca kayar; ilk temasta hız `×(1−.55·imp²)`, temas sürerken `×exp(−dt·(.5+3.5·imp²))` (alt adımdan bağımsız), burun duvara paralelleşir. CCD: eski→yeni konum merkez + iki yandan iki yükseklikte (`wallY`, `+.3`) test edilir. Alt adım her pistte hıza bağlı (adım ≤0,6 m, en çok 12).
+- **Kurtarma**: `toRoad` yalnızca gaz basılıyken <6 km/s ve 5 sn sıkışınca; `rr` bloğunda hız `exp(−4dt)` ile düşer, 2,5 sn sonra kısıt kapanır.
+- **Titreme**: light zemin önbelleği düzlem tutar (`GC.gF/gR`, basamaksız), ek yeri süzgeci `.25+|b|·.12`; tüm yumuşatmalar `1−exp(−dt·k)`; görsel yükseklik `t.ry` (30/s), kamera yüksekliği `t.cy` (7/s) `t.ry`'yi izler; kamera duvar arkasına geçmez (`wallHit` ile öne alınır), zemin kaldırması yumuşak (`t.cl`).
+- **Kırpışma**: kalite denetleyicisinin tuval boyutu değişikliği bir sonraki karenin başında (çizimden önce) uygulanır (`loop.pend`); güneş/gölge hedefi 0,18 m ızgaraya oturtulur; birleşik mesh'lerde `computeBoundingBox` + `computeBoundingSphere` (küre kutuyu kapsamıyorsa kutudan).
+- **Tur sayımı**: `TRK.cps=buildCps()` (light: `TRACKS.cp`; Nürburgring: `TRK.rt.sud/nord`'dan 10'ar nokta; Südschleife rotası çıkarılamıyor → o tür için yedek: mesafe + çizgiden ≥%15 pist uzunluğu uzaklaşma). Tur = tüm noktalar sırayla + çizgi ileri yönde (`v·f>0`) + `ld≥minLap`. Sayılmazsa "Tur sayılmadı · kontrol noktası i/n". HUD'da `CP i/n`. Test: `tools/laptest.js` (hile 150× ileri-geri = 0 tur; gerçek = 1; eksik nokta = 0).
+- **Trafik Modu**: `#tb2` içinde `☰ Garaj` (`#tgar2`) → oyuncular `over/pause`, `toGarage()`; `finish()` `mode!=='game'` ise çıkar (gecikmeli sonuç ekranı açılmaz).
+- Başsız test notu: 90 MB üstü GLB'yi `route.fulfill` gövdesiyle vermek tarayıcıyı çökertiyordu (Le Mans/Spa "çökmesi" buydu). `serve.js` >40 MB dosyaları `tools/static.js` (CORS'lu yerel sunucu, port 8766) adresine 302 ile yönlendirir; artık Le Mans/Spa başsız yüklenir (~17–18 s).
 
 ## Yükleme ve bellek
 
@@ -98,6 +117,8 @@ Alanlar: `n` ad, `mb` boyut etiketi, `file`/`alt`/`re`/`re3` (depoda dosya bulma
   - `prel.js <html>` (`CARDELAY` ms araç indirme gecikmesi): garaj açılmadan önce yalnızca seçili araç; pist yüklenirken/pistte 0 araç indirmesi; garaja dönünce devam.
   - `traffic.js <html>`: Trafik Modu duman testi (12 sn gaz, sayfa hatası yok).
   - `game.js` ayrıca `TRK.dc` ve iki karelik `ren.info` (calls/tris/geometries/textures) yazar.
+  - v19.4: `static.js` (CORS'lu yerel sunucu :8766; büyük GLB'ler için, `serve.js` 302 ile yönlendirir), `laptest.js` (tur/hile), `fastsim.js` (`SCEN` JSON; `updTrack(1/240)` doğrudan → gerçek oyun süresi, `kesisim`/`isinlanma`/`y_titreme_mm`/`egim_titreme_mrad`/hız), `scen.js` (rAF ile; SwiftShader'da oyun süresi çok yavaş akar, sonuç sınırlı), `probe.js`, `mstat.js`, `grid.js`, `raster.js`, `matq.js`, `wseg.js`, `bridgeshot.js`/`railcam.js`, `trafgar.js` (trafik ☰ Garaj), `btn.js` (HUD düğme işleyicileri), `patch_v194.py`.
+  - v19.4 referans sonuçları (hızlı sim.): LM armco sıyırma (582.3,2043.4,yaw 1.302,110 km/s, 0,8 sn sağ) 19.3-D: 0 km/s kilit → 19.4-E: en düşük 87; Spa (295,1056) bariyere 120 → durur, kesişim 0; Spa (-436,-948) → 24–36 km/s kayar; Nür (-1863,-247) → 96–126 km/s; laptest dört pistte hile=0, gerçek=1.
 - Eski: `test8.js`, `test10.js` (pist fizik/rota): uyum için `/tmp/test8x.js`, `/tmp/test10x.js` üretildi (`mkTRK` ve `TRACKS`/`CURT` stub'ları ekli). Beklenen: `YOKUŞ ... araç-zemin min -0.058 max 0.059 sp 169`, `routeUpd ok, ri 59 rl 0 rww -1.12`.
 - `test11.js` (vites), `test12.js` (tuning istatistikleri), `test14.js` (pist ayarı + tek tur mantığı), `test14b.js` (menü arayüzü: 3 `tsel` düğmesi).
 - Analiz araçları: `glbinfo.py`, `glbfull.py`, `an1.py`–`an3.py` (GLB sınır/malzeme/yüzey haritası; `/tmp/*.pk` önbellek).
@@ -118,6 +139,7 @@ Alanlar: `n` ad, `mb` boyut etiketi, `file`/`alt`/`re`/`re3` (depoda dosya bulma
 
 ## Sıradaki yapılacaklar
 
-1. ~~İstanbul Park (`ist`)~~ — v19.2-C'de eklendi. Kullanıcı geri bildirimi bekleniyor (yön, armco tepkisi, FPS, mini harita).
+1. ~~İstanbul Park (`ist`)~~ — v19.2-C'de eklendi.
+1b. v19.4-E: Android geri bildirimindeki düzeltmeler gerçek cihazda doğrulanmalı (titreme, kırpışma, Nürburgring köprüsü, LM/Spa bariyer tepkisi, Spa mini haritası, kontrol noktası yarıçapları).
 2. Kullanıcı geri bildirimine göre Le Mans/Spa ince ayarı (yön, ölçek, çit takılması, Spa mini haritası).
 3. Gerçek tarayıcıda uçtan uca doğrulama (yükleme süresi, bellek, FPS) ve gerekirse `light` pistlerde ek optimizasyon.
