@@ -7,9 +7,9 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.3-D**). Depoda yaln
 
 - **TESLİM KURALI (kalıcı, her güncellemede):** `Skoda_Trafik_Yarisi_3D.html` her güncellendiğinde (değişiklik + testlerden sonra):
   1. Commit'lenir ve GitHub `main` dalına gönderilir (geliştirme dalı → PR → merge).
-  2. Dosyanın son hâli kullanıcıya **Claude arayüzünden tek tıkla indirilebilir dosya eki** olarak da paylaşılır (`SendUserFile`, `display:'attach'`, depo kökündeki `Skoda_Trafik_Yarisi_3D.html`). Yalnızca GitHub linki vermek yetmez.
-  3. Yanıtın en sonunda ayrıca dosya yolu (`Skoda_Trafik_Yarisi_3D.html`, depo kökü) ve raw linki verilir: `https://raw.githubusercontent.com/Uhbbhgbbgbfbg/SKODA-MODEL/main/Skoda_Trafik_Yarisi_3D.html` (depo özelse raw 404 verir; bu durum belirtilir ve `https://github.com/Uhbbhgbbgbfbg/SKODA-MODEL/blob/main/Skoda_Trafik_Yarisi_3D.html` eklenir).
-  Push başarısızsa bu açıkça söylenir; dosya eki yine paylaşılır.
+  2. Yanıtta önce tüm açıklamalar, ardından dosya yolu (`Skoda_Trafik_Yarisi_3D.html`, depo kökü) ve raw linki yazılır: `https://raw.githubusercontent.com/Uhbbhgbbgbfbg/SKODA-MODEL/main/Skoda_Trafik_Yarisi_3D.html` (depo 2026-12-08'den beri Public, raw 200 döner; depo yeniden özele alınırsa raw 404 verir; bu durum belirtilir ve `https://github.com/Uhbbhgbbgbfbg/SKODA-MODEL/blob/main/Skoda_Trafik_Yarisi_3D.html` eklenir).
+  3. **En son**, tüm açıklama ve linkler yazıldıktan sonra, dosyanın son hâli **Claude arayüzünden tek tıkla indirilebilir dosya eki** olarak paylaşılır (`SendUserFile`, `display:'attach'`, depo kökündeki `Skoda_Trafik_Yarisi_3D.html`). Ek yanıtın **EN ALTINDA** durur: metin önce yazılır, `SendUserFile` yanıttaki son adımdır ve ondan sonra metin yazılmaz (başta ya da ortada paylaşılmaz). Yalnızca GitHub linki vermek yetmez.
+  Push başarısızsa bu açıkça söylenir; dosya eki yine (en altta) paylaşılır.
   Not: oyun araç/pist GLB'lerini GitHub'dan (raw/jsDelivr/statically) indirir; depo **özelse** modeller yüklenemez, bu kullanıcıya hatırlatılır.
 - Teslim her zaman **tek parça, çalışan HTML**'dir. Dış kütüphane yalnızca CDN `<script>` ile (three r128, GLTFLoader, EffectComposer, UnrealBloomPass).
 - Önce yedek al (`cp ... backup_vX.Y-Z.html`), sonra Python yama betiğiyle değiştir (`tools/patch_*.py`, `rep(old,new)` her eşleşmenin tam 1 kez olduğunu doğrular).
