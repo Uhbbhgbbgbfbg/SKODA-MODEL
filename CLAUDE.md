@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.1-I**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.2-J**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v20.1-I**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -122,6 +122,14 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **Fren uyarısı** (`brkTick`, 3 karede bir): en yakın çizgi noktası (pencereli arama); hız > `vb` ve önündeki 120 m'deki en düşük `vt`'den hızlıysa yanıp sönen `#brk` "FREN ↓g" (`recGear`: devri redline'ın %55'i üstünde kalan en yüksek vites).
 - **Ceza** (`penalty`, serbest değilse): >1 sn `AUD.off` → +0,5 sn, `-vn>14` duvar → +1,0 sn (1,5 sn bekleme); tur süresine eklenir, tur kirli (hayalet/rekor yok), `#penm`. **Temiz yarış**: `R_.clean` → `raceDone` ödülü ×1,5 + altın rozet; kirli yarışta rekor yazılmaz.
 - Duman testi (37 sn, ışınlamalı `raceTick`): 1. tur hayalet + çizgi kaynağı `ghost`; 2. turda delta, S1–S3 renk/fark; pist limiti cezası; fren kutusu; temiz yarış rozeti.
+
+### v20.2-J — GT7 Faz 3 (`tools/patch_v202.py`)
+- **AI pist yarışı** (`TRM='ai'`, sekme "🏎 Pist Yarışı (AI)"; `S.ai={n:3|5|7,d:0..2,l:1..3}`, menü `ain/aid/ail`): `newRace()` + `R_.ai`. `aiSpawn()` (goTrack'te `lineBuild` sonrası) `LINE`'ın kopyasını tutar (`A.L`, yay uzunluğu `L.s/L.len`), oyuncu gridin sonunda, rakipler 2 sütun önde (`mkCar(..., lite)`; MODELS klonu ya da prosedürel, ek indirme yok). `aiTick`: hedef hız = önündeki `LINE.vb` min × beceri (`AIDIF` .8/.9/.985 × sıra ±), üst hız `TK.u.top`·(.9/.95/1); önünde yavaş araç → ±2,6 m şerit değiştirme (boşsa) yoksa takip; AI-AI yanal ayrışma; oyuncuyla yumuşak çarpışma (yanal itme ≤0,05 m/kare, arkadan çarpan yavaşlar). Konum `aiPt` (çizgi + yanal ofset, `groundAt`). İlerleme: AI `a.p`, oyuncu `A.pp` = tur·L + çizgi izdüşümü. `#pos` HUD (POS i/N, ▲/▼ sn farkı, TUR). `raceTick`: `R_.ai` varsa `laps≥l` → `aiDone` (sıralama `aiOrder`, ödül `AIPR` 150k/90k/60k, diğerleri 15k × zorluk × tur × rakip sayısı, temiz ×1,5). Not: çizgi kaynağı `cp` (ilk hayalet turundan önce, kaba spline) iken AI virajları kesebilir.
+- **Saat/hava** (`S.tod` sabah/ogle/aksam/gece, `S.wx` acik/bulut/yagmur; menüde `envUI`, `tod:/wx:`): `envApply(w)` goTrack'te sis/gökyüzü, güneş/yarıküre rengi ve şiddeti, güneş ofseti `ENVO` (updTrack güneş takibi artık `ENVO`), gece `sc.environment=null`. Yağmur: `rainMk` (2600 çizgi, kamerayı izler), `wetApply` yol malzemelerini (`TRK.rd`→`TRK.matObj`) koyulaştırır + roughness .16 (çıkışta geri alınır), `WETK()` tutuş: kuru hamurlar ×.67, IM ×.96 → `gm_` (yanal + fren) ve `lineBuild` aL/dec.
+- **Farlar**: gece `TW.spot` (SpotLight, bir kez eklenir, gündüz intensity 0 → shader yeniden derlenmez), ön/arka parıltı sprite'ları (`glowMk/glowSet`, AI'larda da), stop lambası taban parlaklığı. `L` / 💡 `lightsTog`.
+- **Fotoğraf modu** (`F` / 📸): `TK.photo`, `t.on=0` (oyun donar), `body.phm` HUD'u gizler; `#phb` mesafe (ORB.d) / yükseklik (`PH.h`) / FOV, 360° sürükleme mevcut orbit işleyicileriyle (`on_` foto modunu da kapsar). Filtreler `PHF` (CSS filter tuvalde; PNG'de `ctx.filter`, yoksa elle piksel). `phSave()` → `draw1()` + 2B tuval → PNG indirme. Esc/F kapatır.
+- **Tekrar** (`T` / ▶ Tekrar): `rpRec` 30 Hz halka tampon (600 örnek = 20 sn × 37 float: araç konum/dönüş, hız, direksiyon, fren + 7 AI konum/yaw). `rpStart` `t.on=0`, `body.rpm`, kamera 4,2 sn'de bir TV (yol kenarı, zoom) → sinematik alçak takip → helikopter. Sonuç ekranında (`raceDone` tekil + `aiDone`) "▶ Tekrarı İzle" (`RPBTN`, `rpBind`): `RPQ` ile pist yeniden açılır, `rpPlay` (AI'lar statik mesh `t.rpA`), bitince garaj.
+- Kare kancası: loopBody pist dalında alt adımlardan sonra `f3Tick(dt)` (aiTick → rpRec → photoTick → rpTick → envTick); temizlik `leaveTrack` başında `f3Drop()`.
 
 ## Yükleme ve bellek
 
