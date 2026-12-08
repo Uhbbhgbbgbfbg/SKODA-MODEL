@@ -5,12 +5,12 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.3-D**). Depoda yaln
 
 ## Çalışma kuralları
 
-- **TESLİM KURALI (kalıcı, her güncellemede):** Oyunda yapılan her değişiklik ve testten sonra `Skoda_Trafik_Yarisi_3D.html` mutlaka güncellenip commit'lenir ve `main` dalına gönderilir (geliştirme dalı → PR → merge). Yanıtın **en sonunda** kullanıcıya şunlar verilir:
-  - Güncel dosya yolu: `Skoda_Trafik_Yarisi_3D.html` (depo kökü)
-  - Doğrudan indirme linki: `https://raw.githubusercontent.com/Uhbbhgbbgbfbg/SKODA-MODEL/main/Skoda_Trafik_Yarisi_3D.html`
-  - (raw sayfası HTML'i metin olarak gösterir: kaydet → tarayıcıda aç. GitHub önbelleği birkaç dakika eski sürümü gösterebilir.)
-  Push başarısızsa bu açıkça söylenir; link "henüz güncel değil" notuyla verilir.
-
+- **TESLİM KURALI (kalıcı, her güncellemede):** `Skoda_Trafik_Yarisi_3D.html` her güncellendiğinde (değişiklik + testlerden sonra):
+  1. Commit'lenir ve GitHub `main` dalına gönderilir (geliştirme dalı → PR → merge).
+  2. Dosyanın son hâli kullanıcıya **Claude arayüzünden tek tıkla indirilebilir dosya eki** olarak da paylaşılır (`SendUserFile`, `display:'attach'`, depo kökündeki `Skoda_Trafik_Yarisi_3D.html`). Yalnızca GitHub linki vermek yetmez.
+  3. Yanıtın en sonunda ayrıca dosya yolu (`Skoda_Trafik_Yarisi_3D.html`, depo kökü) ve raw linki verilir: `https://raw.githubusercontent.com/Uhbbhgbbgbfbg/SKODA-MODEL/main/Skoda_Trafik_Yarisi_3D.html` (depo özelse raw 404 verir; bu durum belirtilir ve `https://github.com/Uhbbhgbbgbfbg/SKODA-MODEL/blob/main/Skoda_Trafik_Yarisi_3D.html` eklenir).
+  Push başarısızsa bu açıkça söylenir; dosya eki yine paylaşılır.
+  Not: oyun araç/pist GLB'lerini GitHub'dan (raw/jsDelivr/statically) indirir; depo **özelse** modeller yüklenemez, bu kullanıcıya hatırlatılır.
 - Teslim her zaman **tek parça, çalışan HTML**'dir. Dış kütüphane yalnızca CDN `<script>` ile (three r128, GLTFLoader, EffectComposer, UnrealBloomPass).
 - Önce yedek al (`cp ... backup_vX.Y-Z.html`), sonra Python yama betiğiyle değiştir (`tools/patch_*.py`, `rep(old,new)` her eşleşmenin tam 1 kez olduğunu doğrular).
 - Her değişiklikten sonra: `<script>` içeriğini çıkar → `node --check` → regresyon testleri (aşağıda).
