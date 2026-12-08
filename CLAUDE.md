@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v21.0-L**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v21.1-M**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v21.0-L**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -144,6 +144,12 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **GT7 HUD**: `body.trk` (pistte) altında `#hud .b`, `#mfd`, `#pos`, `#delta`, `#secp`, `#tower`, `#slp` buzlu cam (`backdrop-filter: blur(8px)`). **HUD modu** `S.hud` 0 Tam / 1 Sade (yalnız `#tl` süre + `#spd`) / 2 Kapalı (bilgi kutularının hepsi gizli, `#tbar` kalır): `H` / 👁 HUD (`hudCycle`, `hudApply`; `body.hudS/hudO`).
 - **Sıralama kulesi** `#tower` (`towerHud`, `aiHud` içinde): masaüstü sol (top 304), tüm araçlar: sıra, kısa ad (soyadın ilk 3 harfi), lidere fark (+sn / LİDER / 🏁), lastik rozeti (`.tyRS/.tyRM/.tyIM…`). Mobil: `#pos` yerine (`body.tw #pos` gizli) kompakt 3 satır (önündeki/sen/arkandaki, ▲/▼ sn), başlık `P i/N · TUR`.
 - **Kurulum**: `SETDEF.lsdA/lsdB` (0–10, 5 nötr): ivme kilidi gazda dönüşü azaltır (×(1−.12·lA·th)) ama patinaj tutuş kaybını azaltır; fren kilidi frende dönüşü azaltır (kararlılık). Profiller `o.sets{A,B,C}`, `o.sp`: `setProf` (mevcut ayarı kaydedip diğerini yükler; boşsa kopyalar; satın alınan lastikler ortak), `setSave` (💾).
+### v21.1-M — GT7 Faz 5 (`tools/patch_v211.py`)
+- **Kupalar**: `CUPT[goal]=[bronz,gümüş,altın]` sn (sud 4:25/3:55/3:30, nord 11:15/10:00/9:00, tum 16:00/14:10/12:40, lm 6:00/5:20/4:50, spa 3:45/3:20/3:00, ist 2:55/2:35/2:20). `raceDone` → `cupAward(goal,secs)`: ilk kez kazanılan her kademe için `CUPP` 150k/350k/750k ₺, `S.cups[goal]` (0–3). Pist menüsünde `cupUI()` (tüm hedefler, kazanılanlar parlak), hedef sekmesinde `cupE(k)` rozeti, sonuç ekranında `cupRes`.
+- **Koleksiyoncu seviyesi** `colPts()` (araç başına 10 + fiyat/25k, sahip olunan parça kademesi ×2, motor ×4, şanzıman ×3, lastik ×2) → Lv.1–50, eşik `8·(n−1)^1,6`. Garaj başlığında `colUI()`.
+- **Günlük maraton** `marAdd(m)` (pistte `updTrack` `dd`, trafikte `PL[0]` `g.dist`): `S.mar` (gün değişince `S.mard` ile sıfırlanır), 42 195 m'de `S.tix++`. Garajda parlayan "🎟 Rulet Bileti Aç" → `rulOpen()`: 5 dilimli çark (`#rul`, CSS rotate 4 sn), ağırlıklı ödül: 30k/75k/özel (sahip olunmayan lastik ya da bir sonraki parça kademesi)/250k/1M.
+- **GT Auto** `o.va={sp,hl,st}` (`vaUI`, `VAOPEN`, menü `vasp/vahl/vast`): `vaApply(g,c,va,col)` aracın üstüne ışın atarak (cam/şeffaf atlanır) kanat (lip / karbon GT kanat) ve çift şerit (kontrast renk, polygonOffset) üretir; grup `matrix = inverse(g.matrixWorld)` ile araca bağlı. Garaj (`showCar`), pist (`goTrack`), trafik oyuncusu. Far rengi `HLC` → gece spot + ön parıltı.
+- **Tur özeti** `lapTbl(laps)`: `raceTick` her adım `R_.vmx`, tur sonunda `lap.vmax`; tablo tur/süre/V.max/ortalama (len/süre), en iyi tur mor. `raceDone` ve `aiDone` sonuçlarında.
 
 ## Yükleme ve bellek
 
