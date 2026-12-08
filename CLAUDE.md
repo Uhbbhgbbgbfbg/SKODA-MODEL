@@ -1,15 +1,21 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.2-C**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v19.3-D**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
+
+- **TESLİM KURALI (kalıcı, her güncellemede):** Oyunda yapılan her değişiklik ve testten sonra `Skoda_Trafik_Yarisi_3D.html` mutlaka güncellenip commit'lenir ve `main` dalına gönderilir (geliştirme dalı → PR → merge). Yanıtın **en sonunda** kullanıcıya şunlar verilir:
+  - Güncel dosya yolu: `Skoda_Trafik_Yarisi_3D.html` (depo kökü)
+  - Doğrudan indirme linki: `https://raw.githubusercontent.com/Uhbbhgbbgbfbg/SKODA-MODEL/main/Skoda_Trafik_Yarisi_3D.html`
+  - (raw sayfası HTML'i metin olarak gösterir: kaydet → tarayıcıda aç. GitHub önbelleği birkaç dakika eski sürümü gösterebilir.)
+  Push başarısızsa bu açıkça söylenir; link "henüz güncel değil" notuyla verilir.
 
 - Teslim her zaman **tek parça, çalışan HTML**'dir. Dış kütüphane yalnızca CDN `<script>` ile (three r128, GLTFLoader, EffectComposer, UnrealBloomPass).
 - Önce yedek al (`cp ... backup_vX.Y-Z.html`), sonra Python yama betiğiyle değiştir (`tools/patch_*.py`, `rep(old,new)` her eşleşmenin tam 1 kez olduğunu doğrular).
 - Her değişiklikten sonra: `<script>` içeriğini çıkar → `node --check` → regresyon testleri (aşağıda).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -59,6 +65,17 @@ Alanlar: `n` ad, `mb` boyut etiketi, `file`/`alt`/`re`/`re3` (depoda dosya bulma
 
 ## Yükleme ve bellek
 
+### v19.3-D performans sistemleri
+- **Açılış (`preload`)**: önce yalnızca seçili araç (`S.sel`) iner ve garaj açılır (`finishLoad`). Diğer 13 araç sırayla, yalnızca `idle()` iken iner: `STARTED && mode=='garage' && !document.hidden && !TRK.busy`. Oyuna/piste girilince (veya pist yüklenirken) süren indirme `AbortController` ile iptal edilir, garaja dönünce baştan alınır (iptal hata sayılmaz). Parse da yalnızca `idle()` iken. Model gelmeyen araçlar trafikte prosedürel yedekle çizilir (`mkCar`).
+- **Önbellek (`getBuf`)**: `ch.put(url, r.clone())` ile yanıt akışı ikiye ayrılır (biri belleğe, biri doğrudan Cache API'ye); `buf.slice(0)` kopyası ve 60 MB sınırı kalktı → büyük pistler de önbelleğe girer, ikinci açılış ağsız. Bozuk indirme önbellekten silinir; okurken `validGLB` denetimi sürer.
+- **`loadTrack`**: `warmTex` çağrısı ve 60 ms bekleme kaldırıldı (dokular ilk çizimde GPU'ya yüklenir; `warmTex` fonksiyonu tanımlı ama kullanılmıyor).
+- **Statik birleştirme `mergeStatic(root)`** (yalnızca `light` pistler, `buildCull` sonrası): aynı malzeme + aynı öznitelik imzası + aynı gölge bayrakları + aynı hücre (`max(600, ext/3)` m ızgara, harita sınırından) mesh'ler tek `BufferGeometry` (root-yerel uzay, normal matrisiyle). Atlananlar: saydam, çoklu malzeme, skinned/instanced/morph, normalized tamsayı öznitelik, kısmi drawRange, görünmez. Birleşen orijinaller sahneden çıkar, geometrileri `EMPTYG` olur, `o.userData.mg=1`; `TRK.meshes` (W/ix kopyaları) **değişmez**; `TRK.cull`'dan çıkarılır. Sonuç `TRK.dc={before,after,merged,groups}`. İstanbul: 8277 → 136 mesh (122 grup), draw-call ~4000 → ~120/kare; bedeli: çizilen üçgen ~2× (hücre kaba olduğundan arkadaki parçalar da çizilir).
+- **Zemin örneklemesi**: `light` pistlerde 5 nokta (merkez + 4 köşe: ±W·.45, ±max(L/2,3) m) ve önbellek `t.gc` (araç .5 m / .4 m dikey / .04 rad oynamadıkça yeniden örneklenmez); eğim tabanı `GC.pd`. **Nürburgring 21 nokta (7×3) aynen** (dikiş titremesi süzgeci ona göre ayarlı).
+- **Composer**: `COARSE=matchMedia('(pointer:coarse)')` ise hiç kurulmaz (`CMPON=false`, doğrudan `ren.render`). Masaüstünde kalite denetleyicisi sırası: piksel oranı düşür → bloom kapat → (hâlâ yavaşsa) `CMPON=false`. Bloom zaten çeyrek çözünürlükte (setSize `w>>1`, iç ilk hedef ½ → ¼).
+- **Gölge**: pist modunda `ren.shadowMap.autoUpdate=false`; güneş + `needsUpdate` yalnızca araç 1 m (|dx|+|dz|) / .05 rad oynayınca ya da .5 sn geçince (`TW.shs`). `leaveTrack` `autoUpdate=true` yapar (garaj/trafik etkilenmez).
+- Test ortamı notu: başsız Chromium'da oyun sayfasının içinde Cache API işlemleri takılıyor (`put` hiç sonuçlanmıyor; **19.2-C'de de aynı**). `getBuf` bu yüzden HTML'den çıkarılıp boş sayfada test edilir: 58 MB ilk çağrıda önbelleğe tam boy yazıldı, ikinci çağrı ağsız geldi. Le Mans ve Spa başsız tarayıcıyı bellekten çökertiyor (19.2-C'de de); bu pistlerde birleştirme yalnızca kodla doğrulanabildi.
+- Pist kökü `matrixAutoUpdate=false` (finishTrack), mesh'ler `frustumCulled=true`; birleşik mesh'ler ve harita altı düzlemi de statik.
+
 - `fetchNamed`/`repoFiles()`: GitHub ağacı API'si ile dosya adı bulunur; kaynaklar sırası `raw.githubusercontent.com/Uhbbhgbbgbfbg/SKODA-MODEL/main/` → jsDelivr → statically. `big` pistlerde raw her zaman ilk (`BIGDL`, `mirList()`); jsDelivr 50 MB üstünü reddeder.
 - `getBuf`: >60 MB dosyada `buf.slice(0)` kopyası ve Cache API (`skoda-glb-v1`) yazımı atlanır; indirme parçaları birleşince boşaltılır.
 - `loadTrack`: ayrıştırma sonrası `buf=null`. Doku anisotropy `Math.min(4,AN)`; harita mesh'lerinde `frustumCulled=true`.
@@ -77,7 +94,10 @@ Alanlar: `n` ad, `mb` boyut etiketi, `file`/`alt`/`re`/`re3` (depoda dosya bulma
   - `serve.js`: Playwright `page.route` — `?…` sorgu ekini at; `three.js/r128/*` ve `three@0.128.0/*` → `npm pack three@0.128.0` çıktısı; `raw.githubusercontent.com|jsdelivr gh|statically gh …/*.glb` → depo klasörü; `api.github.com/…/git/trees` → yerel `.glb` listesi.
   - `game.js <html> <pist>`: SwiftShader ile aç, `KIND='track';switchTrack(k);startTrack()`, `TRK.root && TK` bekle; başlangıç zemini (`groundAt`), katı/katı olmayan mesh sayısı, duvar üçgeni sayısı, `TRK.rd`, 16 yönde `wallHit` mesafesi, kesme-alfa sayısı, mini harita PNG'si. `KEEP=modül` ile ek test: `drive.js` (tam gaz düz), `walltest.js`/`walltrace.js` (bariyere 120 km/s; yörünge + üçgen kesişimi). Not: SwiftShader ~1–2 FPS, oyun zamanı yavaş akar; bariyer testinde "ilerleme" değil yörünge-üçgen kesişimi ve yükseklik farkı ölçülmeli.
   - `uitest.js`: 4 `tsel` düğmesi, her pist için `applyTrackCfg` değerleri, sürüm etiketi.
-  - `patch_ist.py`: v19.1-B → v19.2-C yaması.
+  - `patch_ist.py`: v19.1-B → v19.2-C yaması. `patch_perf.py`: v19.2-C → v19.3-D.
+  - `prel.js <html>` (`CARDELAY` ms araç indirme gecikmesi): garaj açılmadan önce yalnızca seçili araç; pist yüklenirken/pistte 0 araç indirmesi; garaja dönünce devam.
+  - `traffic.js <html>`: Trafik Modu duman testi (12 sn gaz, sayfa hatası yok).
+  - `game.js` ayrıca `TRK.dc` ve iki karelik `ren.info` (calls/tris/geometries/textures) yazar.
 - Eski: `test8.js`, `test10.js` (pist fizik/rota): uyum için `/tmp/test8x.js`, `/tmp/test10x.js` üretildi (`mkTRK` ve `TRACKS`/`CURT` stub'ları ekli). Beklenen: `YOKUŞ ... araç-zemin min -0.058 max 0.059 sp 169`, `routeUpd ok, ri 59 rl 0 rww -1.12`.
 - `test11.js` (vites), `test12.js` (tuning istatistikleri), `test14.js` (pist ayarı + tek tur mantığı), `test14b.js` (menü arayüzü: 3 `tsel` düğmesi).
 - Analiz araçları: `glbinfo.py`, `glbfull.py`, `an1.py`–`an3.py` (GLB sınır/malzeme/yüzey haritası; `/tmp/*.pk` önbellek).
