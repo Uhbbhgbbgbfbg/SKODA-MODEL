@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v26.5-W**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v27.0-X**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v26.5-W**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -252,6 +252,20 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - `f12Tick` (f3Tick sonu): bordür sesi, ara gaz, kritik uyarı. `f3Drop` kerb sesini ve `#crit`i kapatır.
 - Duman testi (`tools/smoke265.js` 117 sn, 0 sayfa hatası): direksiyon seçimi kalıcı; `bakOk` 6 durum (geçerli/boş/para/araç yok/bozuk up/S); JSON indirildi. Trafik gece+yağmur: TEV, kubbe, yağmur, sis 499 m, far kısa→uzun, spot 3,2, NPC ışık 18/18, ıslak 1; garaja dönüşte güneş 1,05 / sis 1050 / spot 0 / kubbe gizli. Monza AI (Zor, 4×30 sn A/B): yol dışı ~%1,6 yalnız (−200, 250) grid sol sütunu, eski parametrelerle de aynı (önceden var). Ters yön/hasar uyarısı; tekrar+foto; masaüstü ve mobil (dikey/yatay) HUD çakışma 0 (`#crit` görünürken).
 - Doğrulanamayan: gerçek cihazda ses dengesi (bordür/ara gaz), uzun sürüşte FPS, dosya seçicinin mobil tarayıcılardaki davranışı.
+### v27.0-X — Faz 13 (`tools/patch_v270.py`)
+- **Lastik sıcaklığı**: `gm_` soğuk (<70°) .76–1, sıcak (>105°) `max(.72, 1−(T−105)/70)`; `t.gmT` (ıslaklıktan önce). MFD Lastik sekmesinde "Lastik tutuşu %" satırı (yeşil ≥%97, sarı ≥%88, kırmızı). `#crit` düşük öncelikli: 🔥 >118° (turuncu), ❄ ort. <52° ve `t.t>6` (mavi `#crit.cb`), >40 km/s.
+- **ABS**: kapalı + sert fren (>0,8, >20 km/s) fren ×0,80 (eski .86), direksiyon ×0,28 (eski .4); açık ×1,02. 120→0 (Yas, test): ABS açık 30,2 m / 1,77 sn, kapalı 34,8 m / 2,00 sn. Ses `lckSet` (`f13Tick`): kilitlenmede beyaz gürültü bant 1500–2400 Hz, ABS çalışırken 13 Hz kare dalga tırtılı; ilk kilitlenmede telsiz uyarısı (`lock`).
+- **Işık** `LTC[CURT][tod]`/`ltc()` (`envMix`): yarıküre `hm` ve güneş `su` çarpanı; varsayılan gece ×1,25, akşam ×1,12; Yas gece ×3,2 / ×2,2 + projektör beyazı (`fl`), Daytona/Suzuka/Monza akşam ×1,3–1,35, gece ×1,5–1,6.
+- **Ayna**: mesafe ölçeği (10/25 m), gövde silüeti (gradyan, cam, gölge), <10 m kırmızı çerçeve, <30 m mesafe etiketi, gece/akşam büyük parıltı + yol huzmesi (`lighter`).
+- **Data Logger**: `dlShade` (hayalete göre hızlı yeşil / yavaş kırmızı şerit), `dlMarks` (▲ V.max ve 👻 tepe noktası etiketleri km ile, sol üstte Δ hayalet sn = örnek sayısı × 0,1), büyük yazı.
+- **Önizleme**: `thPick` görünür kartı öne alır (ilk 14), `thTick` karede ≤3 çekim / 8 ms bütçe, önbellek 96, `decoding=async`; `TH.n` sayaç.
+- **Bariyer**: ilk temas cezası 0,25 sn histerezisle (`t.wcT`; alt adımlarda aralıklı temas tekrar "ilk temas" sayılmaz → takılma/titreme yok), sıyırma (imp<.15) sürtünmesi .22–.5.
+- **Kamera**: `camNext` → `t.cbT=.45` geçiş, konum ve bakış hedefi üstel yumuşatma (`t.cbP`, 360° hariç) + ad bildirimi; Tampon yüksekliği `c.H·0,5` (`hh:.5`).
+- **Kısayol rehberi** `keysUI()` (⚙ hızlı ayar, açılır `<details class="kbg">`, 16 tuş).
+- **Kayıt onarımı** (yükleme satırından hemen sonra, eski göçlerden önce): `S`/`own` nesne değilse varsayılan, para sayı ≥0, araç alanları (up sayı dizisi, pw dizi dizisi, col aralık, plate metin, eng/ownEng ENG aralığı, ownGb/gb/set/sets/va/odo türleri), sel geçerli, rec/cups/lic/mis/secb/st/daily/ai nesne, champ, tix/mar, rec>0, cups 0–3, tod/wx/trk geçerli; `S.sv=27`; hata olursa temiz kayıt. Test: tür bozuk / JSON çöp / eksik alan → üçü de açıldı.
+- **Mobil dikey bildirim yığını** (`max-width:700px`): `#ntf>*` en çok 118 px (uzun metin iki satır) — eskiden >122 px öğe `#spd` (x 132) ile çakışıyordu (v26.5'te de vardı, kısa metinle görünmüyordu).
+- Duman testi (`tools/smoke270.js` 184 sn + `mobq.js`, `dlq.js`): 0 sayfa hatası; kısayol 16; Yas gece yarıküre ×3,2; lastik 35°→%79, 85°→%100, 125°→%72 + uyarı; ABS farkı yukarıda, kilit sesi 102 kare; kamera geçişi ilk kare 1,2 m / 40 kare 12,3 m; ayna yakın araç çerçevesi; masaüstü (ayna açık) ve mobil dikey/yatay HUD çakışma 0 (3 uzun uyarı metniyle).
+- Doğrulanamayan: gerçek cihazda ses seviyeleri, gece aydınlatmasının telefondaki görünümü, önizleme hızının çok araçlı garajda ölçümü (testte tek model yüklüydü).
 
 ## Yükleme ve bellek
 
