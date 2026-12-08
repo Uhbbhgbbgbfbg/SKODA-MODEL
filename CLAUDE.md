@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v25.0-T**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v25.1-U**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v25.0-T**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -210,6 +210,14 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **BGM**: WebAudio synth (`bgmStep`: menüde Cmaj7–Am7–Fmaj7–G6 lounge, yarışta 120 bpm kick/hat/bas), `AC._bg` → ana kazanç; üst bar 🎵 (`SNDV.bgm`, varsayılan kapalı).
 - **Görevler** (`WTAB='mis'`, `MISD`, `MIS`, `S.mis`): ov3 (2 turluk AI, son turda ≥3 geçiş, `aiOrder` sıra iyileşmesi), fuel (zamana karşı, `TK.fuel=.15`, aşınma açılır), drift (zamana karşı, kayma `AUD.slip>.35` ve >30 km/s ≥15 sn); `misEval` `raceDone/aiDone` başında; ilk başarı 200k + 🎟. **Günlük** (`WTAB='day'`, `dayInfo`: gün sayısına göre pist, hedefler `CUPT`, ödül 40/70/120k, `S.daily={d,got}` fark öder). **Kariyer Profili** `SCRH.prof` (üst bar Lv halkası `scr:prof`).
 - **Özel yarış**: `S.ai.w` (1/2/5 → `cfg.wm`, `WMUL(t)` lastik aşınması + yakıt), `S.ai.p` (0 kapalı / 1 normal / 2 katı → `penalty` dönüşü / ×2). **Showroom fotoğraf** `#gdp` → `#sph` filtre + `phSave` (menü gizlenir).
+### v25.1-U — Faz 10.1 (`tools/patch_v251.py`)
+- **Kirli tur kök düzeltmesi**: BAŞLA'da `R_.pen=0, clean=1, offT=0, offP=0, wcd=0`; `penalty()` yarışın ilk 2,5 sn'sinde (geri sayım dahil) hiçbir şey yazmaz. Pist limiti: `AUD.off` + `offClr(t)` (aracın iki yanında ±1,05 m × ön/orta/arka 6 noktanın **hepsi** `blk`; 3 karede bir) ve 1,5 sn sürekli → +0,5 sn. Bordür ve kısa taşmalar turu kirletmez; bariyer cezası (`-vn>14`) aynen.
+- **Lisans dengesi**: fren testi 115 km/s'de başlar, durma <3,5 km/s; madalya fren `d0×1,32/1,5/1,75`, süre `T0×1,3/1,48/1,72`; hedef yarıçapı 28 m; süre sınırı 40 sn (Sektör 58); ıslak test 2,2 sn yol dışı. Sonuç ekranında `↺ Tekrar Dene`.
+- **Mini harita**: AI yarışında her AI beyaz nokta (`#fff`, kenar `#0b0e16`), tam ve yakın (`MMM`, yön döndürmeli) görünümde; oyuncu oku en üstte. `drawMM.ai` çizilen sayı.
+- **GT Rulet**: 6. dilim "🚗 Hediye Araç" (w 9, sahip olunmayan rastgele araç → `S.own[id]` satın alma yapısıyla, mesajda model adı + Lv); hepsi varsa 🚗 500.000 ₺. Çark açısı `360/L.length`.
+- **`.tcats`**: belge düzeyinde `wheel` (dikey → yatay, `scrollBy` instant, `passive:false`), fareyle sürükle-kaydır (`pointer`, 5 px eşik, sürükleme sonrası tık bastırılır), ince kaydırma çubuğu; dokunmatik yerel kaydırma. Yatay şeritlerde `scroll-behavior:smooth` + ortak düğme geri bildirimi (hover/active/focus).
+- **AI sollama**: eşik `vt>blk.v+(1−agr)·.8−.45` (eski 1,2/−.2), `agr` 0,38–1. Yanal yay-sönümleyici ve koridor aynen.
+- Duman testi (`tools/smoke251.js`, 75 sn): rulet 6 dilim + araç dilimi, sahip 1→2, Lv 2→6; `.tcats` wheel scrollLeft 0→120; BAŞLA'da pen 0/clean 1, ilk 2 sn yol dışı ve bariyer cezası yok; İstanbul AI yarışında tur kirli=false; mini harita 5/5 AI imleci (tam + yakın); hata yok. AI yol dışı oranı bu sürümde yeniden ölçülmedi.
 
 ## Yükleme ve bellek
 
