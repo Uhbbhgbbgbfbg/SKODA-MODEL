@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v27.5-Y**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v28.0-Z**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v27.5-Y**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -280,6 +280,20 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **Parça farkı** `pdiff(o,mut)`: kartlarda (parça kademeleri, stok, motor, şanzıman, lastik) mevcut kuruluma göre ±HP · ±kg · ±% tutuş · ±PP (`st`+`applySet`+`ppOf`), yeşil/kırmızı `.pdf`.
 - Duman testi (`tools/smoke275.js` 170 sn): 0 sayfa hatası; STK göçü + Tek El korunur; Fabia 4 tekerlek −6° / +30 mm, karbon 1, cam 4 malzeme; Dyno 110 HP / 155 Nm; parça farkı "+16 HP · +8.9 PP"; 2. el 4 teklif + satın alma; kombo 1→2→3→4, çarpışmada 0; FL +1 puan + 5 satırlı tablo; kokpit; ıslak birikinti tepkisi / kuru tepki yok; Daytona drag ağaç 1→2→4→5→yeşil, koşu ve sonuç tablosu; masaüstü (drag) ve mobil dikey/yatay HUD çakışma 0.
 - Doğrulanamayan: gerçek cihazda kokpit görünümü, diğer araç modellerinde `whSplit` (yalnız 2022 Fabia görüldü), drag'de oyuncunun gerçek sürüşle süreleri (testte direksiyon yoktu).
+
+### v28.0-Z — Faz 15 (`tools/patch_v280.py`)
+- **Düzeltme**: Garajım "⚙ Düzenle" → Tuning Shop **Kurulum** kategorisi (`TCATS().findIndex(q=>q[0]==='Kurulum')`; eskiden son kategori = Dyno).
+- **Telsiz**: `r15Lap` (yarışın en hızlı turu), `secShow` mor sektör (20 sn bekleme `TK.r15s`), `pitDone` sonrası "lastikler 55° soğuk" uyarısı, `r15Tick` yakın rakip (`aiOrder`; arkada <0,6 sn / önde <0,8 sn, 22 sn bekleme).
+- **Pist rehberi** `TINF[12 pist]={c karakter, t ipucu, s[3] sektör notu}` → `tinfUI(k)` Dünya panelinde (`cupTri` altı); uzunluk + kupa hedefleri `CUPT`.
+- **Koleksiyoncu kilometre taşları** `COLM` Lv 5/10/15/20/30/50 → 100k / 🎟1 / 300k / 🎟2 / 1M / 5M; `colCheck()` (`ui()` içinde, `S.colm` tek sefer), `#gnote` bildirimi, Kariyer Profili'nde `colmUI()`.
+- **Etkinlikler** (Dünya sekmesi `🏆 Etkinlik`, `EVTS` 10 etkinlik, `evWeek()` haftada 3): kural araç PP sınırı / lastik / saat-hava / tur / AI; `evStart` önceki `tod/wx/ai/TRM`'yi `EVT`'ye saklar, `evEval` (AI: sıra, zamana karşı: `cupOf`) ödül `EVP` 60/110/200k farkı öder (`S.evt={w,got}`), `evRestore` (yarış bitmeden çıkışta `f3Drop`).
+- **Foto çerçeve** `#phfr` 4 mod (yok / GT çerçeve / damga / ikisi), PNG'de `phFrame(ctx,w,h)` (araç · pist · tarih).
+- **Egzoz patlaması** `xk(o,X)=cl(.2+.06·egzozLv+(hp−110)/800,.15,1)` → olasılık ve `popSnd` şiddeti, >.7'de çift patlama.
+- **Hızlı geçiş** `qnavUI()` üst barda (Pistler/Garaj/Tuning/GT Auto/Galeri, mevcut ekran hariç); ≤1280 px yalnız ikon, ≤700 px tek `⇄` düğmesi açılır liste (`QNOPEN`, eylem `qnm`) — 390 px'te üst bar taşmaz.
+- **Sonuç tablosu** `lapTbl`: Tur/Süre/S1/S2/S3/Fark/V.max/Ort (`lap.sec=R_.ps`), en iyi sektör mor, ideal tur satırı, `.lapw` yatay kaydırma. **Kalkış özeti** `rtHTML`: hazırlık bayrağı (grid kalkışı), tepki süresi `R_.rt` (hız >3 km/s; hareketli kalkışta yok).
+- **İki adımlı onay** `bakAct` (`BAKA`, 5 sn): yedek yükle / önceki kayda dön / sıfırla (sıfırlamada önce JSON yedek indirilir, kayıt `skoda3d2_onceki`'ye kopyalanır).
+- Duman testi (`tools/smoke280.js` 87 sn + `gtbq2.js`): 0 sayfa hatası; Düzenle → Kurulum; 12 pist rehberi; 3 etkinlik + kural geri yükleme; Lv 2→23 4 taş (+400k, +3 🎟), ikinci kontrol 0; sıfırlama 2 adım; egzoz .20/.80/1.00; 3 sektör sütunu + ideal tur; tepki 0,383 sn; telsiz; foto çerçeve; üst bar 390 ve 1280 px'te taşma 0; masaüstü ve mobil dikey/yatay HUD çakışma 0.
+- Doğrulanamayan: gerçek cihazda telsiz/egzoz sesi, etkinliklerin gerçek sürüşle dengesi.
 
 ## Yükleme ve bellek
 
