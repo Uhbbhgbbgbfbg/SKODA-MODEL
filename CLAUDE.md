@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v28.6-B**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v28.7-C**). Depoda yalnızca bu HTML ve CLAUDE.md izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v28.6-B**). Depoda yaln
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B → 28.7-C). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -314,6 +314,14 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - Çevrimdışında bile kalan ağ: three/GLTFLoader/Composer `<script>` CDN'leri ve Draco çözücü (`cdn.jsdelivr.net/npm/...`, yalnız Draco'lu İstanbul/Nürburgring çözülürken) — bunlar GitHub'a değil CDN'e gider, tarayıcı önbelleğindeyse ağsız çalışır.
 - Duman testi (`tools/smoke286.js` 113 sn + `q286.js`): 0 sayfa hatası. Sadece Yerel + boş önbellek: GitHub/raw/jsDelivr-gh/statically isteği 0, garaj sayfa açılışıyla aynı sürede (başsız ~14,7 sn, v28.5 ile aynı), yerelde olmayan pistte yönlendirme metni ve dosya düğmesi, ⚙'ta klasör düğmesi + özet. `#ld`: seçili araç isteği asılı iken tek dosya seçildi → istek iptal, model yerelden, `ld` kapandı. `⏭ Beklemeden Aç` garajı açtı. Klasör (2 araç + `readme.txt`): özet 2/14, g4+g8 yerelden çözüldü; `dtFiles` sahte klasör ağacından 3 dosya. Mobil dikey/yatay: `#ld` düğmeleri ekrana sığıyor, üst bar 390/844 px'te taşmıyor, ⚙ sığıyor. Yarış HUD'una dokunulmadı (ayrıca ölçülmedi).
 - Doğrulanamayan: gerçek telefonlarda klasör seçici (`webkitdirectory`) ve 14+12 dosyanın IDB kotası, iOS Safari davranışı, sürükle-bırak klasörün gerçek masaüstü tarayıcılarda (yalnız sahte `DataTransfer` denendi), gerçek ağ kapalıyken CDN script önbelleği.
+
+### v28.7-C — Faz 18: tekerlek pivot/dönüş düzeltmesi (`tools/patch_v287.py`)
+- **Kök neden**: `whSplit` bölünen çeyrek mesh'lere özgün (tüm tekerlekleri içeren) geometrinin öznitelik dizilerini paylaştırıyordu; köşeler merkezlenmediği için pivot (`ct` dünya uzayında, `g` yerel uzayına çevrilmeden) etrafında dönen tekerlek tavana kadar çıkıyordu (eski ölçüm: dönerken köşe y −1,11…+1,66 m, tavan 1,26 m).
+- **`whPiv(g,ctW,r)`**: iki katmanlı pivot. `ctW` dünya merkezi `g.worldToLocal` ile yerel uzaya çevrilir; dış `pv` (`g` altında, `userData.p0`, `userData.spin`) yalnız iz genişliği (`position.x`) ve kamber (`rotation.z`, order ZYX) taşır; iç `spin` (`pv` içinde 0,0,0, `userData.pv`, `userData.r`) yalnız yuvarlanma (`rotation.x`). `userData.wh` dizisi **`spin`** grubunu tutar (tüm dönüş kodları `w.rotation.x`/`w.userData.r` aynen çalışır). `inst` (ad tabanlı tekerlekler) ve `whSplit` aynı yardımcıyı kullanır.
+- **`whSplit`**: her üçgen `inv(g.matrixWorld)·o.matrixWorld` ile `g` yerel uzayına alınır; her çeyrek için yalnız kullanılan köşelerden **kompakt yeni geometri** (konum − `ct`, normaller dönüştürülmüş, diğer öznitelikler kopya, indeks yeniden eşlenmiş); çeyreğin sınır kutusu merkezi `ct` (boyut dışı çeyrek sabit kalır, pivotsuz); orta şerit (`rest`) ve özgün mesh'ler `g` yerel uzayına eklenir/silinir.
+- **`gaX`**: kamber/iz `wh[i].userData.pv`'ye yazılır (yoksa eskisi gibi doğrudan), kamber 0'a dönünce `rotation.z` sıfırlanır; `px0` = `p0.x`.
+- Test (`tools/wh287.js` + `tr287.js`): 2022 Fabia stok / −6°+30 mm / −2°+15 mm: 4 tekerlek, her biri 0,18–0,24 m genişlikte, merkez y 0,275 m, 2 tam tur dönerken köşe y 0,00…0,55 m (tavan 1,263; eski sürümde −1,11…1,66); stok bölme öncesi/sonrası sınır farkı 0,0000 m. Monza'da −6°+30 mm ile 240 adım 150 km/s: dönüş 4 tekerlekte −642,5 rad, merkez y zeminden 0,27–0,28 m, köşeler −0,01…0,56 m, tavan 1,265 m; 0 sayfa hatası.
+- Doğrulanamayan: `whSplit` yolunu kullanan diğer modeller (yalnız 2022 Fabia denendi), gerçek cihazda görünüm.
 
 ## Yükleme ve bellek
 
