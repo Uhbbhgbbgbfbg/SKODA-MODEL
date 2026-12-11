@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v29.5-G**). Depoda bu HTML, CLAUDE.md, `apk/` (Android kabuğu) ve `.github/workflows/build-apk.yml` izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v29.6-H**). Depoda bu HTML, CLAUDE.md, `apk/` (Android kabuğu) ve `.github/workflows/build-apk.yml` izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v29.5-G**). Depoda bu H
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B → 28.7-C → 28.8-D → 28.9-E → 29.0-F → 29.5-G). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B → 28.7-C → 28.8-D → 28.9-E → 29.0-F → 29.5-G → 29.6-H). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -364,6 +364,11 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **APK**: sabit port 27183 (localStorage/IndexedDB kaynağa bağlı; rastgele port her açılışta kaydı "kaybettiriyordu"), aynı uygulamanın açık sunucusu `/__skoda` ile yeniden kullanılır; `window.SkodaAndroid.save` köprüsü (`GameChrome.Bridge`, MediaStore → `Download/SkodaTrafik/`) — HTML `saveOut()` yedek JSON ve fotoğraf PNG için; Android 6–12 depolama izni çalışma anında istenir; `buildozer.spec` sürüm 29.5.
 - **AI 30 sn, 5 Zor rakip, son yapı** (asfalt `aiRdP` / üst üste örnek / kurtarma): Monza 100 / 0 / 0 · İstanbul 100 / 0 / 0–1 · Spa 100 / 6 / 0 · RBR 99,5 / 0 / 10–13 · Montreal 100 / 23 / 0 · Daytona 99,7 / 15 / 28–107 · Suzuka 99,9 / 0 / 2–3 · Yas 100 / 1 / 0 · HSR 97,7 (kalan nokta ~(490,262)) / 0 / 0–5 · Le Mans 100 / 51 / 0 · Nürburgring (Nord) 93,4 / 7 / 6–7 (40 yüzey kopukluğu, grid bölgesi). Takılma 0 (hepsinde).
 - **Bilinen kalanlar**: Daytona start/tri-oval bölgesinde AI çizgi yüksekliği eğimi izlemiyor → kurtarma sayısı yüksek, hız düşük (asfaltta kalıyor); Nürburgring grid bölgesi; HSR ve RBR'de tek nokta. (Klasör içe aktarmada g8 ~5,8 sn'de ayrışıyor; smoke286 artık bekliyor.)
+
+### v29.6-H — kaydırma konumu koruma (`tools/patch_v296.py`)
+- `ui()`: aynı ekranda yeniden çizimde konumu (`scrollTop`+`scrollLeft`) saklanıp geri yüklenen seçiciler `SCRK = ['.tcats','.wlist','.wreg','.wpanel','.chl','.pgrid','.cgrid','.nm','.gopt','.gdk']` (eski: 4 seçici). Geri yüklerken `scrollBehavior` geçici `auto` (0'dan kayma animasyonu yok). Konum tarayıcının en büyük değerine kırpılır (ör. bölge değişince yeni şerit daha kısaysa).
+- `gtBar()`: `QSOPEN` iken `.qs` (⚙ hızlı ayar) `scrollTop` `innerHTML` öncesi saklanır, sonra yeni `.qs`'ye (`scrollBehavior:auto`) yazılır.
+- Test `tools/scr296.js` (tıklamalar JS `el.click()` ile, Playwright'in görünür alana kaydırması ölçümü bozmasın): masaüstü 1280×720 ve dokunmatik 390×844 — `.wlist` 240 → iki farklı pist kartı → 240; `.chl` aşağı (en çok 57) → `ain:3` → 57; `.qs` aşağı (masaüstü 173 / mobil 111, en çok) → düğme → aynı; `.tcats` 220 → Şanzıman/Lastikler/Dyno/Kurulum → 220; 0 sayfa/konsol hatası. v29.5-G'de aynı testte `.wlist`, `.chl`, `.qs` 0'a dönüyordu.
 
 ## Yükleme ve bellek
 
