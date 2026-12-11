@@ -1,0 +1,56 @@
+name: Android APK (Buildozer)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Oyunu apk/ klasörüne kopyala
+        run: cp Skoda_Trafik_Yarisi_3D.html apk/
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Sistem paketleri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+
+      - name: Buildozer
+        run: |
+          python -m pip install --upgrade pip
+          pip install buildozer "cython==0.29.37"
+
+      - name: Buildozer önbelleği
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            apk/.buildozer
+          key: buildozer-${{ runner.os }}-${{ hashFiles('apk/buildozer.spec') }}
+
+      - name: Debug APK derle
+        working-directory: apk
+        run: yes | buildozer -v android debug
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SkodaTrafikYarisi3D-debug-apk
+          path: apk/bin/*.apk
+          if-no-files-found: error
