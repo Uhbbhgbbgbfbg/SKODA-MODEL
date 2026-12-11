@@ -39,7 +39,7 @@ cd apk && buildozer android deploy run logcat
 python apk/main.py
 ```
 
-Yerel sunucu başlar ve sistem tarayıcısı açılır. Seçenekler: `--port=8799` ile sabit port, `--no-browser` ile tarayıcı açılmaz.
+Yerel sunucu başlar ve sistem tarayıcısı açılır. Varsayılan port **27183**'tür (doluysa 27184–27188). Kayıt (localStorage) ve içe aktarılan `.glb` dosyaları (IndexedDB) adres + porta bağlı olduğundan port sabittir; `--port=N` ile değiştirirsen eski kayıt o adreste görünmez. `--no-browser` ile tarayıcı açılmaz.
 
 ## Yerel `.glb` dosyaları
 
@@ -56,5 +56,8 @@ Oyun `http://127.0.0.1` üzerinden açıldığında önce bu yerel `/glb/` adres
   - `<input type="file">` için `onShowFileChooser`,
   - geri tuşu: önce WebView geçmişi, yoksa "çıkmak için tekrar bas",
   - tam ekran (immersive sticky).
+- **Kaydetme köprüsü:** WebView `<a download>` bağlantılarını indirmez. Oyun APK içinde `window.SkodaAndroid.save(ad, mime, base64)` köprüsünü kullanır: **kayıt yedeği (JSON)** ve **fotoğraf modu PNG'leri** `Download/SkodaTrafik/` klasörüne yazılır (Android 10+ MediaStore; Android 7–9 depolama izniyle, izin yoksa `Android/data/org.skoda3d.skodatrafikyarisi3d/files/Download/`). Kaydedilen yol ekranda gösterilir.
+- **Sabit port:** sunucu `127.0.0.1:27183`'te açılır (doluysa 27184–27188; aynı uygulamanın önceki sunucusu çalışıyorsa o kullanılır). Rastgele port kullanılsaydı her açılışta kayıt ve içe aktarılan modeller kaybolmuş gibi görünürdü.
+- **Depolama izni:** `Download/SkodaGLB/` klasörünü okumak için Android 6–12'de açılışta izin istenir. Android 13+ bu izni vermez; orada oyun içi **📂 .glb Dosyaları Seç** ya da uygulama klasörü (`Android/data/.../files/glb/`) kullanılır.
 - **Açık metin trafiği:** `127.0.0.1` HTTP sunucusu için `android:usesCleartextTraffic="true"` gerekir. Bu öznitelik `src/android/extra_manifest_application_arguments.xml` ile manifest'e eklenir.
 - **Klasör seçici:** "📁 Klasör Seç" (`webkitdirectory`) Android WebView'de desteklenmez. Çoklu dosya seçimini kullan.

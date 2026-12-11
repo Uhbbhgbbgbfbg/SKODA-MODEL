@@ -16,7 +16,7 @@ source.include_exts = py,html,glb,png,json,txt
 # (list) Pakete girmeyecek klasörler
 source.exclude_dirs = bin,.buildozer,src,java
 
-version = 28.9
+version = 29.5
 
 # (list) Gereksinimler
 requirements = python3,kivy,pyjnius,android
