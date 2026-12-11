@@ -17,6 +17,9 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 GAME_HTML = 'Skoda_Trafik_Yarisi_3D.html'
 HERE = os.path.dirname(os.path.abspath(__file__))
 IS_ANDROID = 'ANDROID_ARGUMENT' in os.environ or 'ANDROID_PRIVATE' in os.environ
+# Android harici dosya klasörü ana iş parçacığında bir kez okunur (sunucu iş parçacıklarından
+# pyjnius çağırmak, JNI'ye bağlanıp ayrılmadan biten iş parçacıkları yüzünden uygulamayı çökertebilir).
+EXT_DIR = None
 
 MIME = {
     '.html': 'text/html; charset=utf-8',
@@ -43,15 +46,8 @@ def glb_dirs():
     """.glb aranacak klasorler (var olanlar)."""
     cands = [HERE, os.path.join(HERE, 'glb'), os.path.dirname(HERE)]
     if IS_ANDROID:
-        try:
-            from jnius import autoclass
-            act = autoclass('org.kivy.android.PythonActivity').mActivity
-            ext = act.getExternalFilesDir(None)
-            if ext is not None:
-                base = ext.getAbsolutePath()
-                cands += [base, os.path.join(base, 'glb')]
-        except Exception:
-            pass
+        if EXT_DIR:
+            cands += [EXT_DIR, os.path.join(EXT_DIR, 'glb')]
         cands += ['/sdcard/Download/SkodaGLB', '/storage/emulated/0/Download/SkodaGLB']
     out = []
     for d in cands:
@@ -208,6 +204,15 @@ def run_android():
     View = autoclass('android.view.View')
     GameChrome = autoclass('org.skoda3d.GameChrome')
 
+    global EXT_DIR
+    try:
+        ext = PythonActivity.mActivity.getExternalFilesDir(None)
+        if ext is not None:
+            EXT_DIR = ext.getAbsolutePath()
+            os.makedirs(os.path.join(EXT_DIR, 'glb'), exist_ok=True)
+    except Exception:
+        EXT_DIR = None
+
     srv, url = start_server()
 
     class SkodaApp(App):
@@ -260,10 +265,24 @@ def run_android():
         def immersive(self):
             GameChrome.immersive(PythonActivity.mActivity)
 
+        @run_on_ui_thread
+        def _wv_pause(self, paused):
+            # Arka planda WebGL döngüsü, zamanlayıcılar ve WebAudio sesi durur (pil + ses sızıntısı).
+            if self.wv is None:
+                return
+            if paused:
+                self.wv.onPause()
+                self.wv.pauseTimers()
+            else:
+                self.wv.onResume()
+                self.wv.resumeTimers()
+
         def on_pause(self):
+            self._wv_pause(True)
             return True
 
         def on_resume(self):
+            self._wv_pause(False)
             self.immersive()
 
         def on_stop(self):
