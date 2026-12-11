@@ -20,6 +20,9 @@ IS_ANDROID = 'ANDROID_ARGUMENT' in os.environ or 'ANDROID_PRIVATE' in os.environ
 # Android harici dosya klasörü ana iş parçacığında bir kez okunur (sunucu iş parçacıklarından
 # pyjnius çağırmak, JNI'ye bağlanıp ayrılmadan biten iş parçacıkları yüzünden uygulamayı çökertebilir).
 EXT_DIR = None
+# Sabit port: localStorage (kayıt) ve IndexedDB (içe aktarılan .glb) kaynağa (origin) bağlıdır ve
+# port da kaynağın parçasıdır. Rastgele port her açılışta kaydı "kaybettirirdi".
+PORTS = (27183, 27184, 27185, 27186, 27187, 27188)
 
 MIME = {
     '.html': 'text/html; charset=utf-8',
@@ -98,6 +101,8 @@ class GameHandler(BaseHTTPRequestHandler):
         path = posixpath.normpath(path)
         if path in ('/', '/index.html', '/' + GAME_HTML):
             return find_html()
+        if path == '/__skoda':
+            return '__ping__'
         if path.startswith('/glb/'):
             name = path[5:].split('/')[-1]
             idx = glb_index()
@@ -132,6 +137,12 @@ class GameHandler(BaseHTTPRequestHandler):
 
     def _serve(self, head):
         fp = self._resolve()
+        if fp == '__ping__':
+            body = b'skoda-local'
+            self._headers(200, 'text/plain', len(body))
+            if not head:
+                self.wfile.write(body)
+            return
         if not fp or not os.path.isfile(fp):
             body = b'not found'
             self._headers(404, 'text/plain', len(body))
@@ -176,8 +187,38 @@ class GameHandler(BaseHTTPRequestHandler):
             pass
 
 
-def start_server(port=0):
-    srv = ThreadingHTTPServer(('127.0.0.1', port), GameHandler)
+def _ours(pt):
+    """Port, bu uygulamanın (önceki örneğin) sunucusu mu?"""
+    import urllib.request
+    try:
+        with urllib.request.urlopen('http://127.0.0.1:%d/__skoda' % pt, timeout=0.6) as r:
+            return r.read(32) == b'skoda-local'
+    except Exception:
+        return False
+
+
+class _Reused(object):
+    """Aynı süreçte zaten çalışan sunucu yeniden kullanılır (kaynak/origin değişmesin)."""
+    def __init__(self, pt):
+        self.server_address = ('127.0.0.1', pt)
+
+    def shutdown(self):
+        pass
+
+
+def start_server(port=None):
+    srv = None
+    for pt in ((port,) if port is not None else PORTS + (0,)):
+        try:
+            srv = ThreadingHTTPServer(('127.0.0.1', pt), GameHandler)
+            break
+        except OSError:
+            srv = None
+            if pt and _ours(pt):
+                r = _Reused(pt)
+                return r, 'http://127.0.0.1:%d/' % pt
+    if srv is None:
+        raise OSError('127.0.0.1 üzerinde boş port bulunamadı')
     srv.daemon_threads = True
     th = threading.Thread(target=srv.serve_forever, name='skoda-http', daemon=True)
     th.start()
@@ -212,6 +253,14 @@ def run_android():
             os.makedirs(os.path.join(EXT_DIR, 'glb'), exist_ok=True)
     except Exception:
         EXT_DIR = None
+
+    # Download/SkodaGLB okumak için (Android 6–12). Android 13+ bu izni vermez; uygulama klasörü ve
+    # oyun içi içe aktarma izin gerektirmez.
+    try:
+        from android.permissions import request_permissions, Permission
+        request_permissions([Permission.READ_EXTERNAL_STORAGE, Permission.WRITE_EXTERNAL_STORAGE])
+    except Exception:
+        pass
 
     srv, url = start_server()
 
@@ -297,7 +346,7 @@ def run_android():
 def run_desktop(argv):
     import webbrowser
     import time
-    port = 0
+    port = None
     for a in argv:
         if a.startswith('--port='):
             port = int(a.split('=', 1)[1])
