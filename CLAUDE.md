@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v29.7-I**). Depoda bu HTML, CLAUDE.md, `apk/` (Android kabuğu) ve `.github/workflows/build-apk.yml` izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v29.8-J**). Depoda bu HTML, CLAUDE.md, `apk/` (Android kabuğu) ve `.github/workflows/build-apk.yml` izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 ## Çalışma kuralları
 
@@ -17,7 +17,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v29.7-I**). Depoda bu H
 - **HIZLI DOĞRULAMA KURALI (kullanıcı isteği, v19.5):** Doğrulama toplam 2–3 dakikayı geçmez: `node --check` + değişen fonksiyonların mantık kontrolü + en fazla TEK kısa başsız duman testi (`tools/smoke.js`: garaj açılıyor, sayfa/konsol hatası yok; gerekirse tek pistte birkaç saniyelik `updTrack` simülasyonu). 4 pisti SwiftShader'da tek tek yükleyip uzun sürüş/gerileme testleri ÇALIŞTIRILMAZ; gerçek cihaz testini kullanıcı yapar.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B → 28.7-C → 28.8-D → 28.9-E → 29.0-F → 29.5-G → 29.6-H → 29.7-I). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B → 28.7-C → 28.8-D → 28.9-E → 29.0-F → 29.5-G → 29.6-H → 29.7-I → 29.8-J). İki yerde: yükleme ekranı `sürüm …` ve menü `v…`.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -37,7 +37,7 @@ Her pist aynı yükleme/ölçek/çarpışma/başlangıç hattından geçer; yaln
 
 | Anahtar | Ad | Ölçek | Başlangıç `pos` (ölçek sonrası uzay) | `rot` | Tur | Notlar |
 |---|---|---|---|---|---|---|
-| `nur` | Nürburgring (dosya `nurburgring_gesamtstrecke_1967_layout_hq.glb`, v29.7) | 1.0 | `[-1658,2369,-85]` | 2.28 | Süd/Nord/Tüm (minLap 3000, split 14000) | `route:true`, tüm Nürburgring'e özel sistemler (rota okları, tabelalar, smoothRoad, underlay, skirt) |
+| `nur` | Nürburgring (dosya `nurburgring_gesamtstrecke_1967_layout_hq.glb`, v29.7; `fresh`, `big` v29.8) | 1.0 | `[-1658,2369,-85]` | 2.28 | Süd/Nord/Tüm (minLap 3000, split 14000) | `route:true`, tüm Nürburgring'e özel sistemler (rota okları, tabelalar, smoothRoad, underlay, skirt) |
 | `lm` | Le Mans (1989) | **0.30** | `[-3879*.30, 10.6*.30, -5729*.30]` | `(−0.037+π)+π` ≈ −0.037 (kuzey/−Z) | tek tur **13535 m** (v19.4: ölçüldü, oyun içi pist gerçek boyutta; eski 4088 yanlıştı), minLap 8000, 15 kontrol noktası | `light`, `big`, `roadRe:/^LOGOWLACO\.002(_26|_80|_27)?$/` (yol malzemeleri v19.4'ten beri katı değil) |
 | `spa` | Spa-Francorchamps (2022) | 1.0 | `[-317,21.4,-739]` | 0.57 | tek tur 7004 m, minLap 4200, 13 kontrol noktası | `light`, `big`, `wallH .25`, `wallY .5`, `softRe`, `mmRe` (v19.4) |
 | `monza` | Monza (1998) | 1.0 | `[300,3.4,266]` | 1.53 (batı, saat yönü) | 5793 m (model ~5,89), 14 cp | `roadRe logoansa_(95\|84\|93\|80)` |
@@ -377,6 +377,11 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **Oyun**: `TRACKS.nur.file` → `_hq`, `mb '≈87 MB'`, eski adlar `alt`'ta yedek. `fresh:1` → `trkNames` önce `file` (repo listesinde eski `(2)` dosyası alfabetik olarak önce geliyordu) ve `GLS.buf` IndexedDB'deki **indirilmiş** (`src:'dl'`) eski sürümü atar (yerel içe aktarma `loc` korunur).
 - Test (`tools/nur297.js`, yalnız Nürburgring): yükleme 358 sn başsız (yalnız `_hq` istendi), araç-zemin 0,03 m, zemin `Groove.003` (yol), ileri 60 m yol ikinci türevi ≤5 mm, yanal eğim ≤0,005; guardrail/bridges alphaTest .5, ağaçlar .3, ekran görüntüsünde tel çitte siyah kare yok; 5 sn tam gaz 58 km/s hep yolda (dy 0,03–0,05), ⟲ sonrası yolda 0,03 m; 0 sayfa/konsol hatası.
 - Doğrulanamayan: gerçek telefonda 87 MB + 2,8 M köşe Draco çözme süresi/belleği (eski dosya 37 MB idi).
+
+### v29.8-J — Nürburgring `_hq` indirme yolu düzeltmesi
+- `TRACKS.nur` artık `big:true` (87 MB > jsDelivr 50 MB sınırı): `BIGDL` açık → `mirList` önce GitHub raw, jsDelivr hiç denenmez (v29.7-I'de `big` eksikti, önce jsDelivr deneniyordu).
+- Cache API temizliği: `trkStale(url)` — `fresh` pistin `re` kalıbına uyan ama `file` adı olmayan dosya (ör. `...layout (2).glb`, `%282%29` ve `?v=` biçimleri dahil). `GLS.scan()` bu kayıtları `skoda-glb-v1`'den siler (artık 💾 rozeti yanlış göstermez); `loadTrack` sonundaki temizlik satırı da siler. IndexedDB tarafı v29.7'deki gibi (`GLS.buf`: `src:'dl'` ve ad `file` değilse silinir; `loc` korunur).
+- Test: `node --check`; `trkNames('nur')` → `[_hq, (2), %282%29, layout.glb]`; `trkStale` `(2)`/`%282%29?v=1` → `nur`, `_hq`/`gp_2016` → `null`.
 
 ## Yükleme ve bellek
 
