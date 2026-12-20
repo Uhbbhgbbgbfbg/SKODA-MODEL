@@ -324,7 +324,7 @@ body.drg #pos,body.drg #tower,body.drg #pbad{display:none!important}
 <div id="over"></div><div id="mfd"></div><button id="pitb">🔧 PİT STOP (P)</button><div id="pitm"></div><div id="delta"><i></i><b>+0.000</b></div><div id="secp"></div><div id="brk">FREN</div><div id="penm"></div><div id="pos"></div><div id="pbad"></div><div id="sph"></div><div id="ntf"><div id="plim"></div><div id="flag"></div><div id="radio"></div></div><canvas id="mir" width="640" height="120"></canvas><div id="ers"><b>⚡ ERS</b><i><u></u></i></div><div id="gtbar"></div><div id="gdock"><button id="gdi" title="Menüyü gizle, aracı incele">👁 İncele</button><button id="gdl" title="Farlar">💡 Farlar</button><button id="gdr" title="Gaz ver">🔊 Gaz Ver</button><button id="gdp" title="Showroom fotoğrafı">📷 Fotoğraf</button></div><div id="rul"><div class="rc"><h3>🎟 GT RULET</h3><div class="wh"><div class="pt"></div><canvas id="rulc" width="520" height="520"></canvas></div><p id="rult"></p><button id="rulx" style="display:none">Tamam</button></div></div><div id="tower"></div><div id="slp"><b>💨 SLIPSTREAM</b><i><u></u></i></div><div id="phb"></div><div id="rpl"><span id="rplt">▶ TEKRAR</span><button id="rpp" title="Duraklat/Oynat">⏯</button><button id="rps" title="Hız">1×</button><input type="range" id="rpr" min="0" max="1000" value="0" title="Zaman"><button id="rpc" title="Kamera">📷</button><button id="rplx">✕ Kapat</button></div>
 <div id="ld2" style="display:none"><div><h2><span id="ld2t">Nürburgring</span> Haritası İndiriliyor... <b id="ld2p">%0</b></h2><div class="lbar"><i id="ld2b"></i></div><p id="ld2n"></p><button id="ld2r" class="fbtn" style="display:none">↻ Tekrar dene</button> <button id="ld2c" class="fbtn">← Garaja dön</button><br><button id="ld2f" class="fbtn ld2f">📂 Bilgisayardan / Telefondan .glb Seç</button><small class="ld2h">İnternet yavaşsa pistin .glb dosyasını seç ya da buraya sürükle: indirme atlanır, dosya kalıcı olarak saklanır.</small></div></div><div id="dv"></div>
 <div id="menu" style="display:none"></div>
-<div id="ld"><div><h2>Skoda Modelleri Yükleniyor... <b id="ldp">%0</b></h2><div class="lbar"><i id="ldb"></i></div><p style="font-size:11px;opacity:.6;margin:0 0 6px">sürüm 40.0-A</p><p id="ldn">14 gerçek 3D model indiriliyor</p><div id="ldsum"></div><div class="ldbt"><button id="ldf" class="fbtn">📂 .glb Dosyaları Seç (Çoklu)</button><button id="ldd" class="fbtn">📁 Klasör Seç (Tüm Modeller)</button><button id="ldo" class="fbtn">⏭ Beklemeden Aç</button></div><div class="ldbt"><button id="ldof" class="fbtn"></button></div><small class="ldh">Tüm araç ve pist .glb dosyalarını buraya sürükleyip bırakabilirsin (klasör de olur). Dosyalar kalıcı saklanır; bir daha indirme gerekmez.</small></div></div>
+<div id="ld"><div><h2>Skoda Modelleri Yükleniyor... <b id="ldp">%0</b></h2><div class="lbar"><i id="ldb"></i></div><p style="font-size:11px;opacity:.6;margin:0 0 6px">sürüm 40.1-B</p><p id="ldn">14 gerçek 3D model indiriliyor</p><div id="ldsum"></div><div class="ldbt"><button id="ldf" class="fbtn">📂 .glb Dosyaları Seç (Çoklu)</button><button id="ldd" class="fbtn">📁 Klasör Seç (Tüm Modeller)</button><button id="ldo" class="fbtn">⏭ Beklemeden Aç</button></div><div class="ldbt"><button id="ldof" class="fbtn"></button></div><small class="ldh">Tüm araç ve pist .glb dosyalarını buraya sürükleyip bırakabilirsin (klasör de olur). Dosyalar kalıcı saklanır; bir daha indirme gerekmez.</small></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
@@ -2018,7 +2018,7 @@ var SCRH={
  traffic:()=>`<div class="scrh"><h2>🚦 Trafik Modu</h2></div><p class="wl">Sonsuz Otoyol · ${CARS[S.sel].n}</p>${modeUI()}<button class="go" data-a="start">🚦 YARIŞA BAŞLA</button>`};
 function scrCam(){if(SCR==='gtauto'&&GCV&&GCV!=='auto')return({front:'fr',side:'sd',rear:'rr',free:'fz'})[GCV]||'gen';if(SCR==='tune')return'front';if(SCR==='gtauto')return({plate:'rear',wing:'rear',light:'front',exh:'rear',rim:'sd',cal:'sd',num:'sd'})[GAT]||'gen';return'gen'}
 function gtBar(){const e=$('#gtbar');if(!e)return;const o=S.own[S.sel],c=CARS[S.sel],s=st(S.sel,o.up,o.eng,o.gb),pp=ppOf(applySet(s,getSet(o))),L=colLv(),km=(S.mard===new Date().toDateString()?S.mar||0:0)/1000,qo_=QSOPEN&&e.querySelector('.qs'),qs0=qo_?qo_.scrollTop:0;
- e.innerHTML=`<div><span class="logo">GT<i>/</i><span class="sk">SKODA</span><small>v40.0-A</small></span>${SCR!=='hub'?'<button data-a="scr:hub">🏠<span class="hl"> Ana Merkez</span></button>':''}<span class="sn">${SCRN[SCR]}</span>${qnavUI()}${bgdChip()}</div><div><span class="cr"><i>₺</i><b class="crf">${fmt(S.money)}</b><b class="crs">${fmtS35(S.money)}</b></span><span class="gcar"><b>${c.n}</b><small>${Math.round(s.hp)} HP / ${Math.round(s.kg)} kg</small></span><span class="ppo">PP ${pp.toFixed(2)}</span></div><div>${cafeIx()<CAFE.length?`<button class="bk36h" data-a="scr:cafe" title="GT Café · aktif menü kitabı">☕ <b>${cafeIx()+1}</b><small>${CAFE[cafeIx()].n}</small></button>`:''}<span class="mar" title="Günlük Maraton">🏃 <b>${km.toFixed(1).replace('.',',')}</b><small> / 42,195 km</small></span>${(S.tix|0)>0?`<button class="tixg" data-a="rul">🎟 ${S.tix}</button>`:''}<span class="lv" data-a="scr:prof" style="--f:${L.f}" title="Kariyer profili"><b>${L.lv}</b><small>Lv</small></span><span class="clk" id="gclk">${hhmm()}</span><button data-a="bgm" class="${SNDV.bgm?'on':''}" title="Müzik">🎵</button><button data-a="qs" class="${QSOPEN?'on':''}" title="Grafik / Vites / Kontrol">⚙</button></div>${QSOPEN?'<div class="qs">'+ctlUI()+coneUI()+sndUI()+musUI()+gpUI()+glbUI()+bakUI()+cldUI()+qs34UI()+keysUI()+'</div>':''}`;if(qs0){const q_=e.querySelector('.qs');if(q_){const sb=q_.style.scrollBehavior;q_.style.scrollBehavior='auto';q_.scrollTop=qs0;q_.style.scrollBehavior=sb}}}
+ e.innerHTML=`<div><span class="logo">GT<i>/</i><span class="sk">SKODA</span><small>v40.1-B</small></span>${SCR!=='hub'?'<button data-a="scr:hub">🏠<span class="hl"> Ana Merkez</span></button>':''}<span class="sn">${SCRN[SCR]}</span>${qnavUI()}${bgdChip()}</div><div><span class="cr"><i>₺</i><b class="crf">${fmt(S.money)}</b><b class="crs">${fmtS35(S.money)}</b></span><span class="gcar"><b>${c.n}</b><small>${Math.round(s.hp)} HP / ${Math.round(s.kg)} kg</small></span><span class="ppo">PP ${pp.toFixed(2)}</span></div><div>${cafeIx()<CAFE.length?`<button class="bk36h" data-a="scr:cafe" title="GT Café · aktif menü kitabı">☕ <b>${cafeIx()+1}</b><small>${CAFE[cafeIx()].n}</small></button>`:''}<span class="mar" title="Günlük Maraton">🏃 <b>${km.toFixed(1).replace('.',',')}</b><small> / 42,195 km</small></span>${(S.tix|0)>0?`<button class="tixg" data-a="rul">🎟 ${S.tix}</button>`:''}<span class="lv" data-a="scr:prof" style="--f:${L.f}" title="Kariyer profili"><b>${L.lv}</b><small>Lv</small></span><span class="clk" id="gclk">${hhmm()}</span><button data-a="bgm" class="${SNDV.bgm?'on':''}" title="Müzik">🎵</button><button data-a="qs" class="${QSOPEN?'on':''}" title="Grafik / Vites / Kontrol">⚙</button></div>${QSOPEN?'<div class="qs">'+ctlUI()+coneUI()+sndUI()+musUI()+gpUI()+glbUI()+bakUI()+cldUI()+qs34UI()+keysUI()+'</div>':''}`;if(qs0){const q_=e.querySelector('.qs');if(q_){const sb=q_.style.scrollBehavior;q_.style.scrollBehavior='auto';q_.scrollTop=qs0;q_.style.scrollBehavior=sb}}}
 const SCRK=['.tcats','.wlist','.wreg','.chl','.pgrid','.cgrid','.nm','.gopt','.gdk'];
 function ui(){const m=$('#menu');if(!m)return;if(!SCRH)return;if(!SCR)SCR='hub';const b=document.body.classList;for(const k in SCRN)b.toggle('scr-'+k,SCR===k);const same=LASTSCR===SCR,st0=m.scrollTop,ins={};SCRK.forEach(q=>{ins[q]=[...m.querySelectorAll(q)].map(e=>[e.scrollTop,e.scrollLeft])});
  let h='';try{h=SCRH[SCR]()}catch(e){console.log('ui',e);SCR='hub';h=SCRH.hub()}m.innerHTML=h;if(same){m.scrollTop=st0;for(const q in ins)[...m.querySelectorAll(q)].forEach((e,i)=>{const v=ins[q][i];if(!v)return;const sb=e.style.scrollBehavior;e.style.scrollBehavior='auto';e.scrollTop=v[0];e.scrollLeft=v[1];e.style.scrollBehavior=sb})}else m.scrollTop=0;LASTSCR=SCR;
@@ -5707,6 +5707,64 @@ function hsc40(t){for(let e=t;e&&e!==document.body&&e.nodeType===1;e=e.parentEle
 (function(){const st=document.createElement('style');st.textContent=`
 html *{scroll-behavior:auto!important}
 .l40{position:relative}.l40>.c39fv{z-index:2}.l40>em.tl36{margin-left:26px}
+`;document.head.appendChild(st)})();
+
+
+// ===== v40.1-B: araca özel gerçek sıralama (en güçlü / en yüksek PP ilk), En İyi Paket, yuva başına en iyi =====
+var V401={};
+// gerçek ölçüler: seçili aracın mevcut kurulumuna göre her parçanın PP/HP/kg/tutuş farkı (st + applySet + ppOf)
+var RM41={k:'',m:null,p0:0,hp0:0};
+function rmKey41(o){const c=o&&o.c39?o.c39.eq:{};return[S.sel,JSON.stringify(o.up),o.eng,o.gb,JSON.stringify(c),JSON.stringify(getSet(o)),o.drv,o.ers|0,o.als|0,o.aa35|0,S.bop|0].join('|')}
+function rm41(o){if(!o)return null;const k=rmKey41(o);if(RM41.k===k&&RM41.m)return RM41.m;const t0=performance.now(),B=c39Base(o),m=new Map();if(!B)return null;const c=c39Of(o);
+ for(const it of CAT39.items){const eq=Object.assign({},c.eq);eq[it.sl]=it.id;let s1,u1;C39OV={id:S.sel,eq};try{s1=st(S.sel,o.up,o.eng,o.gb);u1=applySet(s1,B.se)}catch(e){s1=null}finally{C39OV=null}
+  if(!s1){m.set(it.id,{dp:0,dh:0,dk:0,dg:0,pp:B.p0});continue}const pp=ppOf(u1);m.set(it.id,{dp:pp-B.p0,dh:s1.hp-B.s0.hp,dk:s1.kg-B.s0.kg,dg:(u1.grip-B.u0.grip)/Math.max(.01,B.u0.grip),pp,hp:s1.hp})}
+ RM41.k=k;RM41.m=m;RM41.p0=B.p0;RM41.hp0=B.s0.hp;V401.ms=+(performance.now()-t0).toFixed(1);return m}
+// klasik kartlar: v40 zaten bu araca göre .pdf'ten okudu (_pp/_hp/_kg/_gr)
+function rmOf41(it){if(it.L)return{dp:it._pp||0,dh:it._hp||0,dk:it._kg||0,dg:(it._gr||0)/100,pp:RM41.p0+(it._pp||0),hp:RM41.hp0+(it._hp||0)};return(RM41.m&&RM41.m.get(it.id))||{dp:0,dh:0,dk:0,dg:0,pp:RM41.p0,hp:RM41.hp0}}
+var RS41={best:(a,b)=>b.dp-a.dp||b.dh-a.dh||a.pr-b.pr,hpr:(a,b)=>b.dh-a.dh||b.dp-a.dp||a.pr-b.pr,grr:(a,b)=>b.dg-a.dg||b.dp-a.dp||a.pr-b.pr,
+ val:(a,b)=>{const va=a.dp>.05?a.pr/a.dp:1e15,vb=b.dp>.05?b.pr/b.dp:1e15;return va-vb||b.dp-a.dp},lite:(a,b)=>a.dk-b.dk||b.dp-a.dp||a.pr-b.pr};
+SO39.splice(0,0,['best','🏆 En Güçlü · En Yüksek PP (bu araç)'],['hpr','⚡ En Çok Güç (+HP, bu araç)'],['val','💎 Fiyat / Performans (₺ başına PP)'],['grr','🛞 En Çok Tutuş (bu araç)'],['lite','🪶 En Hafifletici (bu araç)']);
+SO39.forEach(q=>{if(q[0]==='def')q[1]='Katalog Sırası';if(q[0]==='hp_desc')q[1]='Güç (katalog tahmini)';if(q[0]==='pp_desc')q[1]='PP (katalog tahmini)'});
+ST39.splice(1,0,['top','🏆 Her Yuvada En İyi']);
+CU39.so='best';
+function slot41(it){if(!it.L)return it.sl;const a=it.a||'';if(/^pt:/.test(a))return'pt'+a.slice(3).split('.')[0];return a.split(':')[0]}
+var RC41={k:'',r:null,rk:null};
+c40List=(f=>function(){const so=CU39.so,stv=CU39.st,real=!!RS41[so],top=stv==='top';if(!real&&!top)return f.apply(this,arguments);const o=S.own[S.sel];
+ const s0=CU39.so,t0=CU39.st;CU39.so='def';if(top)CU39.st='all';let base;try{base=f.apply(this,arguments)}finally{CU39.so=s0;CU39.st=t0}if(!o)return base;
+ rm41(o);const k=RM41.k+'#'+UF40.k+'#'+so+'#'+stv;if(RC41.k===k)return RC41.r;const cmp=RS41[so]||RS41.best,w=base.map(it=>{const m=rmOf41(it);return{it,dp:m.dp,dh:m.dh,dk:m.dk,dg:m.dg,pr:it.L?(it.own?0:it.price||0):(c39Of(o).own.includes(it.id)?0:it.price)}});
+ w.sort(cmp);let r=w;if(top){const seen=new Set();r=w.filter(x=>{const s=slot41(x.it);if(seen.has(s)||x.dp<=.05)return false;seen.add(s);return true})}
+ const rk=new Map();r.forEach((x,i)=>rk.set(x.it.id,i+1));RC41.k=k;RC41.r=r.map(x=>x.it);RC41.rk=rk;V40.flt=RC41.r.length;return RC41.r})(c40List);
+// kart rozeti: sıra + PP sonucu
+function bdg41(id,it){if(!RS41[CU39.so]&&CU39.st!=='top')return'';const n=RC41.rk&&RC41.rk.get(id);if(!n)return'';const m=rmOf41(it),dp=m.dp;
+ return`<em class="rk41${n<=3?' t'+n:''}">#${n}${dp>.05?` · PP ${Math.round(RM41.p0)} → <b>${Math.round(m.pp)}</b>`:''}${m.dh>=1?` · +${Math.round(m.dh)} HP`:''}</em>`}
+c39Card=(f=>function(it,o,B){const h=f.apply(this,arguments),b=bdg41(it.id,it);return b?h.replace('<b>',b+'<b>'):h})(c39Card);
+legCard40=(f=>function(it){const h=f.apply(this,arguments),b=bdg41(it.id,it);return b?h.replace(/(<button class="c39fv[^>]*>[^<]*<\/button>)/,'$1'+b):h})(legCard40);
+c39Act=(f=>function(){const s=CU39.so;CU39.so=s==='best'?'def':s;try{return f.apply(this,arguments)}finally{CU39.so=s}})(c39Act);
+V31A.c39rs=(f=>function(){const r=f.apply(this,arguments);CU39.so='best';return r})(V31A.c39rs);
+// En İyi Paket: her katalog yuvasına bütçeyle alınabilecek en yüksek PP'li parça (iki adımlı onay)
+var BP41={t:0,plan:null};
+function bpPlan41(o){const m=rm41(o);if(!m)return null;const c=c39Of(o),own=new Set(c.own),best={};let disc=0;try{disc=typeof msLv37==='function'?.02*msLv37(S.sel):0}catch(e){}
+ for(const it of CAT39.items){const x=m.get(it.id);if(!x||x.dp<=.3||c.eq[it.sl]===it.id)continue;const pr=own.has(it.id)?0:Math.round(it.price*(1-disc));const b=best[it.sl];if(!b||x.dp>b.dp||(x.dp===b.dp&&pr<b.pr))best[it.sl]={id:it.id,dp:x.dp,pr}}
+ let money=S.money;const pick=[];for(const s of Object.keys(best).sort((a,b)=>best[b].dp-best[a].dp)){const b=best[s];if(b.pr<=money){money-=b.pr;pick.push(b)}else{
+  // bütçe yetmezse bu yuvada alınabilecek en iyi
+  let alt=null;for(const it of CAT39.items){if(it.sl!==s||c.eq[s]===it.id)continue;const x=m.get(it.id),pr=own.has(it.id)?0:Math.round(it.price*(1-disc));if(x&&x.dp>.3&&pr<=money&&(!alt||x.dp>alt.dp))alt={id:it.id,dp:x.dp,pr}}if(alt){money-=alt.pr;pick.push(alt)}}}
+ return{pick,cost:S.money-money}}
+function bpUI41(o){if(!o||o.tst)return'';const live=BP41.plan&&performance.now()-BP41.t<7000;
+ if(live){const p=BP41.plan;return`<div class="bp41"><b>🏆 En İyi Paket: ${p.pick.length} parça · ${fmt(p.cost)} ₺ · PP ${Math.round(RM41.p0)} → ~${Math.round(p.pp)}</b><button class="go" data-a="bp41:ok">✓ Onayla ve Tak</button><button data-a="bp41:no">✕</button></div>`}
+ return`<div class="bp41"><span>Bütçene göre her yuvaya en yüksek PP'li parçayı seç ve tak</span><button class="go" data-a="bp41:go">🏆 En İyi Paketi Kur</button></div>`}
+Object.assign(V31A,{bp41:(v,o)=>{if(!o||o.tst)return;if(v==='no'){BP41.plan=null;return}
+ if(v==='go'){const p=bpPlan41(o);if(!p||!p.pick.length){BP41.plan=null;try{toast('Daha iyi parça yok ya da bütçe yetmiyor','#f5c451')}catch(e){}return}
+  // tahmini sonuç PP
+  const c=c39Of(o),eq=Object.assign({},c.eq);p.pick.forEach(x=>{eq[CAT39.byId[x.id].sl]=x.id});C39OV={id:S.sel,eq};try{p.pp=ppOf(applySet(st(S.sel,o.up,o.eng,o.gb),getSet(o)))}catch(e){p.pp=RM41.p0}finally{C39OV=null}
+  BP41.plan=p;BP41.t=performance.now();return}
+ if(v==='ok'&&BP41.plan&&performance.now()-BP41.t<7000){let n=0;for(const x of BP41.plan.pick)if(c39Buy(x.id))n++;V401.bp=n;BP41.plan=null;RM41.k='';CF39.k='';UF40.k='';save();try{toast('🏆 '+n+' parça takıldı · PP '+Math.round(ppOf(applySet(st(S.sel,o.up,o.eng,o.gb),getSet(o)))),'#2ecc71')}catch(e){}}}});
+c40UI=(f=>function(o,key){const h=f.apply(this,arguments);return h.replace('<div id="c39r">',bpUI41(S.own[S.sel])+'<div id="c39r">')})(c40UI);
+(function(){const st=document.createElement('style');st.textContent=`
+.rk41{display:block;font-style:normal;font-size:11px;font-weight:700;color:#cfe3ff;margin:2px 0 3px;letter-spacing:.02em}.rk41 b{color:#fff}
+.rk41.t1{color:#f5c451}.rk41.t2{color:#d9dee8}.rk41.t3{color:#e0a46a}
+.bp41{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border:1px solid rgba(245,196,81,.45);border-radius:10px;background:rgba(245,196,81,.07);font-size:12px;color:#eaeef9;min-width:0}
+.bp41>span{flex:1;min-width:160px;color:#c7cfdf}.bp41>b{flex:1;min-width:160px}.bp41 button{flex:none;width:auto!important;margin:0!important;font-size:11.5px;padding:6px 14px}
+.l40>.rk41{margin-left:26px}
 `;document.head.appendChild(st)})();
 
 try{applyGfx()}catch(e){}
