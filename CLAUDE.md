@@ -231,7 +231,11 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 - **Sürüş modları** `DMD47` (tuş 1–4, MFD Asistan satırı, `.dmb47` düğmesi, `localStorage skoda3d_dm`; varsayılan Comfort = eski davranış): gaz haritası `X.pf` ve `X.thS`'ye, vites eşiği `X.su47/X.sd47`'ye, yakıt, direksiyon ve egzoz patırtısı. B-Spec'te kapalı.
 - **İndirici** `BQ47`: `bgdLoop` artık garaj dışında da çalışır (sürüşte 1,5 MB/sn, garajda 5). Dosya Blob parçalarıyla birikip `GLS.put` ile IndexedDB'ye yazılır; `parseGLB` bu yolda çağrılmaz. Sıra `bqList47`: garajdaki araçlar → favori pistler → diğer pistler → diğer binekler → özel araçlar; seçilen dosya `bqFront47` ile öne geçer. Araç önbelleği sınırı PC 3,2 GB, telefon 1,2 GB (kotanın %45'i).
 - **Test**: `tools/t470.js <filo|slot|surus|cfg|bgd|eski|gta4|cmp|poz|mod> <desk|fhd|mob|land>` (`mk` v46 kaydı üretir, `GA=g8,g69` araç alt kümesi), `tools/paint470.js`, `tools/arka470.js`, `tools/gt47.js` (yakın GT Auto görüntüsü), `tools/g9yol.js`/`g9yol2.js` (gerçek boya yolu).
-- @@SONUC@@
+- **İndirici ayrıntısı**: ön plan indirmesi (`LD46.cur`) sırasında durur, bitince 6 sn soluklanır (`BQC47`), sonra Range isteğiyle kaldığı bayttan sürer (`BQ47.part`). Sunucu Range tanımazsa baştan alır; 3. denemeden sonra bekleme uzar.
+- **Vitrin rengi**: sahip olunmayan her araç `showCar`, `thHTML` ve `cm3Build47`'de `'FAB'` ile çizilir (önce ilk 14 model `COLS[3]` kırmızıydı).
+- **Sonuç**: tek derlemede 119 iş, en çok 2 tarayıcı: 5.404 kontrol, 0 başarısız. Boya 92/92 (`lv` araçları g2, g3 hariç), filo 94/94, GT Auto 16 araç × 3 donanım, v47 bölümleri dört görünümde, v46/v44/v43/yarım/bozuk kayıtlar, HUD çakışması 0, bellek sabit, 0 sayfa hatası. Bu turdan sonra yalnız iki `clipboard.writeText` çağrısına `.catch` eklendi; ilgili testler yeniden koşuldu. Dosya 4,37 MB.
+- **Test tuzakları**: başsız tarayıcı IndexedDB'yi bellekte tutar; 60+ modeli tek sayfada indiren test 40 MB üstü dosyalarda "Failed to fetch" verir. `yong441.js garaj <a> <b>` parçalı koşulur ya da `DISK=<klasör>` ile disk profili kullanılır (tek parça 81/81). Betikte `V31A.cfg47()` ardından `ui()` çağırmak sahneyi yenilemez; gerçek tıklama kullan. `tools/static.js` artık Range destekler.
+- **Doğrulanamayan**: gerçek ekran kartı/telefonda FPS ve indirme hızı, sürüş modlarının ve konfigüratör fiyatlarının oynanışla dengesi, `ENGOPT47` motor değerlerinin üretici belgesiyle tek tek karşılaştırması.
 
 ## Yükleme ve bellek
 
