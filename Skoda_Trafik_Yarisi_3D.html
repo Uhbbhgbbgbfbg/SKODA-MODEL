@@ -564,7 +564,7 @@ function gxStep(X,dt,sp,th,br){const gb=X.gb,v=Math.abs(sp),n=X.n,rat=g=>g<0?gb.
  X.gtxt=X.g<0?'R':(v<1.5&&X.thS<.05&&br<.05)?'N':String(X.sh>0?X.to:X.g)}
 function st(id,u,ei,gi){u=u||P.map(()=>0);ei=ei|0;const c=CARS[id],E=ENG[ei],h0=ei?E[1]:c.hp,gb=GBS[(gi===undefined||gi===null)?c.gs:gi]||GBS[0];let hp=h0,kg=c.kg+(ei?E[2]:0)+gb.kg,gr=c.grip+gb.gr,bk=0,ah=0;
  P.forEach((p,i)=>{if(u[i]){const l=p[1][u[i]-1];ah+=l[1];kg+=l[2];gr+=l[3];bk+=l[4]}});
- hp=bal48(h0,ah,E);const dw=(c.kg-kg)/c.kg;gr+=dw*.6;const top=Math.min(470,c.top*Math.cbrt(hp/c.hp)*(1+dw*.05)*gb.tm),acc=(4+55*Math.pow(hp/kg,.8))*(E[7]||1)*gb.am*(gb.ef/.93),brake=(40+gr*18)*(1+bk)*Math.pow(1400/kg,.3);
+ hp=bal48(h0,u,E,c,ei);const dw=(c.kg-kg)/c.kg;gr+=dw*.6;const top=Math.min(470,c.top*Math.cbrt(hp/c.hp)*(1+dw*.05)*gb.tm),acc=(4+55*Math.pow(hp/kg,.8))*(E[7]||1)*gb.am*(gb.ef/.93),brake=(40+gr*18)*(1+bk)*Math.pow(1400/kg,.3);
  let v=0,t=0;while(v<100&&t<60){v+=Math.max(1.5,acc*(1-Math.pow(Math.min(1,v/top),3)))*.05;t+=.05}
  const ek=ei?E[5]:(c.ek||'i4'),kd=EK[ek]||EK.i4,tb=!!(u[1]||(ei?isTb(E):c.tb)),nm_=ei?E[0]:'',bs=ek=='tdi'?1.25:/twin|biturbo/i.test(nm_)?1.5:/supercharged/i.test(nm_)||ek=='sc'?1.2:1.0,mb=Math.min(2.6,bs+(u[1]|0)*.1+(u[6]|0)*.02+(u[0]|0)*.08);
  return{top,acc,grip:gr,brake,t100:t,hp,kg,gb,rl:kd.rl,id:kd.id,ek,tb,mb,big:(u[1]|0)>=6||mb>=1.6}}
@@ -4321,7 +4321,7 @@ colPts=(f=>function(){let p=f.apply(this,arguments);try{LEG36.forEach(L=>{if(S.o
 ugUI=(f=>function(){let i=0;return f.apply(this,arguments).replace(/<em>/g,()=>{const k=i++;return`<em><i class="tg36 ${k===0?'new':'lim'}">${k===0?'YENİ':k===1?'SINIRLI STOK':k===2?'SON 2 ADET':'SINIRLI STOK'}</i> `})})(ugUI);
 {const S0=SCRH.shop;SCRH.shop=()=>S0().replace('<div class="cgrid">',legUI36()+'<div class="cgrid">').replace(/(data-a="pv:(\w+)"[\s\S]*?<div class="cf">)/g,'$1<button data-a="his36:$2" class="his36" title="📖 Tarihçe · GT Museum">📖</button>')}
 // ---------- GT Auto: motor revizyonu + livery şablonları + iki tonlu tavan ----------
-const engLoss36=o=>o?Math.min(.06,Math.max(0,((o.odo||0)-(o.engAt||0)-1000000)/2000000*.06)):0;
+const engLoss36=o=>o?(1-.5*supOf48(o))*Math.min(.06,Math.max(0,((o.odo||0)-(o.engAt||0)-1000000)/2000000*.06)):0;
 applySet=(f=>function(u,se,id){const r=f.apply(this,arguments);try{const o=S.own[id||S.sel];if(o&&se&&o.set===se){const l=engLoss36(o);if(l>0){r.hp*=1-l;r.acc*=1-l*.8}}}catch(e){}return r})(applySet);
 careUI=(f=>function(o){const h=f.apply(this,arguments),l=engLoss36(o),pr=Math.round(60000+CARS[S.sel].price*.02);return h+`<span class="svc"><i style="background:${l<.01?'#3ddc7a':l<.035?'#ffd23f':'#ff4b4b'}"></i>🔧 Motor Revizyonu: güç kaybı %${(l*100).toFixed(1)} <button data-a="eng36" ${S.money<pr||l<.001?'disabled':''}>${fmt(pr)} ₺</button></span>`})(careUI);
 {const G0=SCRH.gtauto;SCRH.gtauto=()=>{const h=G0();if(GAT!=='stripe')return h;return h.replace('<div class="gopt">','<div class="gopt"><i class="gsep">Tasarım şablonları</i>'+LVT36.map((q,i)=>`<button data-a="lvt36:${i}">${q.n}</button>`).join('')+'<i class="gsep">Tavan</i>'+[['Gövde rengi',0],['Siyah tavan',1]].map(q=>`<button data-a="varf36:${q[1]}" class="${((S.own[S.sel].va||{}).rf|0)===q[1]?'on':''}">${q[0]}</button>`).join(''))}}
@@ -5612,7 +5612,7 @@ var C39OV=null;// önizleme/karşılaştırma için geçici takılı set {id, eq
 function c39Eq(id,u){if(C39OV&&C39OV.id===id)return C39OV.eq;const o=S.own[id];if(!o||!o.c39||u!==o.up)return null;const e=o.c39.eq;for(const k in e)return e;return null}
 function c39Sum(eq){const R={hp:0,kg:0,gr:0,bk:0,pct:0,mb:0,mul:0,rpm:0,cap:0,fade:0,cool:0,roll:1,df:0,top:0,rig:0,lsd:0,fly:0,shk:1,amk:1,als:0,big:0,tbo:0,lo:0,heat:0,tire:null,eng:null,tr:null,items:[]};
  for(const sl in eq){const it=CAT39.byId[eq[sl]];if(!it)continue;R.items.push(it);const s=it.st||{};if(it.sl==='engine'){R.eng=it;continue}if(it.sl==='trans'){R.tr=it;continue}
-  R.hp+=(s.hp||0)*slk48(it.sl);R.kg+=s.kg||0;R.gr+=s.gr||0;R.bk+=s.bk||0;R.pct+=s.pct||0;R.mb+=s.mb||0;R.mul+=s.mul||0;R.rpm+=s.rpm||0;R.cap+=s.cap||0;R.fade+=s.fd||0;R.cool+=s.cool||0;R.df+=s.df||0;R.top+=s.top||0;R.rig+=s.rig||0;R.heat+=s.heat||0;R.lo+=s.lo||0;
+  R.hp+=s.hp||0;R.kg+=s.kg||0;R.gr+=s.gr||0;R.bk+=s.bk||0;R.pct+=s.pct||0;R.mb+=s.mb||0;R.mul+=s.mul||0;R.rpm+=s.rpm||0;R.cap+=s.cap||0;R.fade+=s.fd||0;R.cool+=s.cool||0;R.df+=s.df||0;R.top+=s.top||0;R.rig+=s.rig||0;R.heat+=s.heat||0;R.lo+=s.lo||0;
   if(s.roll)R.roll*=s.roll;if(s.lsd)R.lsd=Math.max(R.lsd,s.lsd);if(s.fly)R.fly=Math.max(R.fly,s.fly);if(s.shk)R.shk*=s.shk;if(s.amk)R.amk*=s.amk;if(s.als)R.als=1;if(s.big)R.big=1;if(s.tbo)R.tbo=1;if(s.tg)R.tire=s}
  R.pct=Math.min(.45,R.pct);return R}
 function vEng39(it,c){const e=it.st.e;return[it.name+(/t|s/.test(e.fl)?' turbo':''),e.hp,e.kg,it.price,it.spec,e.fam,undefined,e.fam==='tdi'?1.14:e.fam==='ev'?1.12:undefined]}
@@ -5622,12 +5622,12 @@ function vGb39(it,base){const t=it.st.t,n=t.n||6,ty=t.ty,R0=RT39[n]||RT39[6],seq
 // st sarmalayıcısı: sanal ENG/GBS/P yuvası geçici eklenir → ENG[0..24], GBS[0..10], P[0..6] dizinleri değişmez
 st=(f=>function(id,u,ei,gi){const eq=c39Eq(id,u);if(!eq)return f.apply(this,arguments);const c=CARS[id];if(!c)return f.apply(this,arguments);const R=c39Sum(eq);
  ei=ei|0;const E0=R.eng?vEng39(R.eng,c):ei?ENG[ei].slice():['Stok'+(c.tb?' turbo':''),c.hp,0,0,'',c.ek||'i4',undefined,undefined];
- const m0=E0[6]||Math.pow(E0[1]/150,.3),m=m0*(1+R.mul);E0[6]=m;E0.m0=m0;
+ const m0=E0[6]||Math.pow(E0[1]/150,.3),m=m0*(1+R.mul);E0[6]=m;
  const gb0=GBS[(gi===undefined||gi===null)?c.gs:gi]||GBS[0];let gb=null;if(R.tr||R.shk!==1||R.amk!==1){gb=R.tr?vGb39(R.tr,gb0):Object.assign({},gb0,{r:gb0.r.slice()});gb.sh=Math.max(1,gb.sh*R.shk);gb.am*=R.amk}
  const u0=P.map((_,i)=>(u&&u[i])|0);let ah=0;P.forEach((p,i)=>{if(u0[i]){const l=p[1][u0[i]-1];if(l)ah+=l[1]}});
- const r0=E0[1]+ah*m,raw=R.hp*m,tot=(r0+raw)*(1+R.pct),g=tot-r0,head=Math.max(0,Math.max(380,r0*1.3)+R.cap-r0),gE=g>0?Math.min(g,head)+Math.max(0,g-head)*.35:g,X=gE/m;
+ const r0=E0[1]+ah*m,raw=R.hp*m,tot=(r0+raw)*(1+R.pct),g=tot-r0,head=Math.max(0,Math.max(380,r0*1.3)+R.cap-r0),gE=g>0?Math.min(g,head)+Math.max(0,g-head)*.35:g,X=0;
  ENG.push(E0);const ie=ENG.length-1;let ig=gi;if(gb){GBS.push(gb);ig=GBS.length-1}P.push(['c39',[[0,X,R.kg,R.gr,R.bk]]]);u0.push(1);
- let r;try{r=f.call(this,id,u0,ie,ig)}finally{P.pop();if(gb)GBS.pop();ENG.pop()}
+ let r;const pw0=PW48;PW48={R,eq,ei:R.eng?1:ei};try{r=f.call(this,id,u0,ie,ig)}finally{PW48=pw0;P.pop();if(gb)GBS.pop();ENG.pop()}
  if(R.eng){const e=R.eng.st.e;r.rl=e.rl;r.id=(EK[e.fam]||EK.i4).id;if(/t|s/.test(e.fl)&&!r.tb){r.tb=true;r.mb=Math.max(r.mb,1.2)}if(e.fam==='ev'){r.tb=false;r.ev=1}}
  r.rl=Math.max(3000,(r.rl||6500)+R.rpm);if(R.tbo){r.tb=true;r.mb=Math.min(3,(r.mb||1)+R.mb);if(R.big)r.big=true}else if(R.mb&&r.tb)r.mb=Math.min(3,r.mb+R.mb);
  r.c39={df:R.df,roll:R.roll,fade:R.fade,cool:R.cool,rig:R.rig,lsd:R.lsd,fly:R.fly,als:R.als,top:R.top,tire:R.tire,heat:R.heat,lo:R.lo,n:R.items.length,ev:!!r.ev};r.hp39=gE;return r})(st);
@@ -9342,7 +9342,7 @@ apply44=(f=>function(o,b){if(o&&!o.tst&&b){bldKeys46(b).forEach(k=>{if(k[0]==='g
 {const M0=$('#menu').onclick;$('#menu').onclick=e=>{const t=e.target&&e.target.closest?e.target.closest('[data-a]'):null;if(t&&!t.disabled&&t.dataset.a){const i=t.dataset.a.indexOf(':'),a=i<0?t.dataset.a:t.dataset.a.slice(0,i),v=i<0?'':t.dataset.a.slice(i+1),o=S.own[S.sel];if(o&&!o.tst)try{if(a==='eng'){const n=+v,ok=n===0||o.ownEng.includes(n)||inv46('e:'+n)||S.money>=ENG[n][3];if(ok){if(n)pull46(o,'e:'+n);if(o.c39&&o.c39.eq)delete o.c39.eq.engine;delete o.se46}}else if(a==='gb'){const n=+v,ok=o.ownGb.includes(n)||inv46('g:'+n)||S.money>=GBS[n].pr;if(ok){pull46(o,'g:'+n);if(o.c39&&o.c39.eq)delete o.c39.eq.trans}}else if(a==='pt'){const q=v.split('.').map(Number);if(q[1])pull46(o,'p:'+q[0]+'.'+q[1])}else if(a==='drv')pull46(o,'d:'+v);else if(a==='ersb'&&!o.ers&&inv46('x:ers')){invTake46('x:ers');o.ers=1;save();ui();return}else if(a==='alsb'&&!o.als&&inv46('x:als')){invTake46('x:als');o.als=1;save();ui();return}}catch(x){err46('depo tık',x)}}return M0(e)}}
 // başka araçtan gelen fabrika motoru: güç, ağırlık, tepe hız, turbo ve ses ailesi
 const seOn46=(id,o)=>o&&o.se46&&CARS[o.se46]&&!(o.eng|0)&&!(o.c39&&o.c39.eq&&o.c39.eq.engine)?don47(o.se46):null;
-const seWrap46=(id,D,fn)=>{const c=CARS[id],v=[c.hp,c.kg,c.top,c.tb,c.ek,c.n,c.br];c.hp=D.stockEng.hp;c.kg=v[1]-(c.stockEng?c.stockEng.kg:0)+D.stockEng.kg;c.top=v[2]*Math.cbrt(c.hp/v[0]);c.tb=D.stockEng.tb;c.ek=D.stockEng.ek;try{return fn()}finally{c.hp=v[0];c.kg=v[1];c.top=v[2];c.tb=v[3];c.ek=v[4];c.n=v[5];c.br=v[6]}};
+const seWrap46=(id,D,fn)=>{const c=CARS[id],v=[c.hp,c.kg,c.top,c.tb,c.ek,c.n,c.br];c.hp=D.stockEng.hp;c.kg=v[1]-(c.stockEng?c.stockEng.kg:0)+D.stockEng.kg;c.se48=D;c.top=v[2]*Math.cbrt(c.hp/v[0]);c.tb=D.stockEng.tb;c.ek=D.stockEng.ek;try{return fn()}finally{c.hp=v[0];c.kg=v[1];c.top=v[2];c.tb=v[3];c.ek=v[4];c.n=v[5];c.br=v[6];c.se48=null}};
 st=(f=>function(id,u){const o=S.own[id],D=o&&u===o.up?seOn46(id,o):null;if(!D)return f.apply(this,arguments);const a=arguments,me=this;return seWrap46(id,D,()=>f.apply(me,a))})(st);
 eng=(f=>function(on){const o=S.own[S.sel],D=on?seOn46(S.sel,o):null;if(!D)return f.apply(this,arguments);const a=arguments,me=this;return seWrap46(S.sel,D,()=>{CARS[S.sel].n=D.n;CARS[S.sel].br=D.br;return f.apply(me,a)})})(eng);
 ek34=(f=>function(e){const D=(e|0)?null:seOn46(S.sel,S.own[S.sel]);return D?D.stockEng.ek:f.apply(this,arguments)})(ek34);
@@ -10085,12 +10085,68 @@ function tier48(x,L){let a=0,p=0;for(const[t,k]of L){if(x<=p)break;a+=(Math.min(
 function trPay48(sc){return Math.min(400000,tier48(Math.max(0,+sc||0),[[1500,30],[5000,14],[15000,5],[30000,3],[80000,2],[1e9,1]]))}
 // serbest pist: tur başına kabaca 60–90 bin ₺, uzun oturumda azalan
 function frPay48(sc){return tier48(Math.max(0,+sc||0),[[10000,8],[40000,3],[1e9,1]])}
-// yardımcı yuvaların tek başına gücü törpülenir; ana güç turbo, ECU, motor içi ve swaptan gelir
-function slk48(sl){const T=slk48.T||(slk48.T={plug:.5,ign:.5,igc:.5,wrap:.5,oil:.5,bov:.5,breather:.5,catch:.5,mctl:.6,intake:.5,meth:.7,awic:.7,ic:.75,evbat:.6,wg:.6,crank:.6});return T[sl]||1}
-// fabrika gücü h0 olan motorun tam modifiyeyle ulaşabileceği güç (parça çarpanı yüksek efsane motorlarda tavan daha yüksek)
-function top48(h0,E){const T=top48.T||(top48.T=[[0,60],[25,95],[60,180],[110,300],[150,375],[200,475],[265,600],[333,745],[430,960],[510,1030],[620,1090],[720,1140],[1000,1270],[1500,1570],[3000,3000]]);let i=1;while(i<T.length-1&&h0>T[i][0])i++;const a=T[i-1],b=T[i],v=a[1]+(b[1]-a[1])*(h0-a[0])/(b[0]-a[0]),d=Math.pow(h0/150,.3),m0=E.m0||E[6]||d,mm=(E[6]||m0)/m0,t=v*(1+.28*Math.max(0,m0/d-1))*(1+.1*Math.max(0,mm-1));return Math.max(h0*1.05,Math.min(Math.max(1190,v),t))}
-// parça gücü: ilk +%60 tam, +%150'ye kadar %70, üstü %40 etkili; motorun tavanına yaklaşırken yumuşak doyum
-function bal48(h0,ah,E){const g=ah*(E[6]||Math.pow(h0/150,.3));if(!(g>0)||!(h0>0))return h0+(g||0);const x=g/h0,y=h0*(Math.min(x,.6)+.7*Math.min(.9,Math.max(0,x-.6))+.4*Math.max(0,x-1.5)),c=top48(h0,E)-h0,k=c*.5;return h0+(y<=k?y:k+(c-k)*(1-Math.exp(-(y-k)/(1.7*(c-k)))))}
+// ---------- güç modeli: motor bloğu potansiyeli + ana güç parçaları + destek katsayısı ----------
+var PW48=null;
+const ip48=(T,x)=>{if(x<=T[0][0])return T[0][1]*x/T[0][0];let i=1;while(i<T.length-1&&x>T[i][0])i++;const a=T[i-1],b=T[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])};
+// ana güç parçalarının motorun kullanılabilir potansiyelindeki payı (turbolu kurulum / turbosuz kurulum)
+function pwT48(){return pwT48.T||(pwT48.T={
+ t:{boost:.5,exh:.07,hdr:.05,intake:.05,ic:.07,cam:.08,head:.06,meth:.04,rfuel:.06,flex:.05},
+ n:{exh:.15,hdr:.17,intake:.2,cam:.24,head:.15,rfuel:.07,flex:.04,meth:.02,ic:0},
+ e:{evinv:.55,evbat:.4},
+ // destek parçaları: verim katsayısındaki pay (toplam 1) ve tek başına en çok kaç HP
+ s:{pump:.11,inj:.11,rail:.05,plug:.04,ign:.05,igc:.03,pist:.12,rod:.1,crank:.05,valve:.03,stud:.05,mls:.05,oilc:.03,drysump:.04,rad:.02,fan:.01,wrap:.02,catch:.01,breather:.01,bov:.02,wg:.03,mctl:.02},
+ d:{pump:1,inj:2,rail:1,plug:2,ign:3,igc:3,pist:6,rod:1,crank:6,valve:5,stud:1,mls:1,oilc:1,drysump:4,rad:0,fan:1,wrap:2,catch:1,breather:1,bov:0,wg:4,mctl:3,oil:2,awic:0}})}
+// parçanın kendi yuvası içindeki kalitesi 0–1 (güç verisi yoksa fiyat sırası)
+function pq48(id){let C=pq48.C;if(!C||pq48.n!==CAT39.items.length){C=pq48.C={};pq48.n=CAT39.items.length;const G={};for(const it of CAT39.items)(G[it.sl]=G[it.sl]||[]).push(it);for(const sl in G){const L=G[sl],hp=x=>(x.st&&x.st.hp)||0,mx=Math.max(...L.map(hp)),p=[...new Set(L.map(x=>x.price))].sort((a,b)=>a-b),ix=new Map(p.map((v,i)=>[v,p.length>1?i/(p.length-1):1]));for(const it of L)C[it.id]=mx>0&&hp(it)?cl(hp(it)/mx,0,1):ix.get(it.price)}}return C[id]||0}
+const pl48=(q,l)=>q?l+(1-l)*q:0;
+// destek katsayısı 0–1: kurulumdaki yardımcı motor parçaları
+function sup48(eq){if(!eq)return 0;const W=pwT48().s;let a=0;for(const k in W)if(eq[k]&&CAT39.byId[eq[k]])a+=W[k]*pl48(pq48(eq[k])||.01,.7);return Math.min(1,a/.92)}
+function supOf48(o){try{return sup48(o&&o.c39&&o.c39.eq)}catch(e){return 0}}
+// motorun gerçek hayattaki tam yarış kurulumu (HP): ft turbolu, fn atmosferik; e1 = Stage 1 yazılım kazancı
+function engF48(h0,ek,tb,nm,big){const k=ek||'i4',n=String(nm||'');let ft,fn=Math.max(h0*1.35,90+.75*h0),e1=h0*(tb?.22:.055);
+ if(big){ft=h0*1.45+60;fn=h0*1.25+20}
+ else if(k==='ev')ft=fn=h0*1.4;
+ else if(k==='hyb'||k==='v12h'&&/hibrit/i.test(n))ft=fn=h0*1.15+60;
+ else if(k==='sf')ft=fn=h0*(h0<200?2:1.3);
+ else if(k==='tdi'){ft=h0*1.25+130;fn=h0*1.2+20}
+ else if(/2JZ/i.test(n)){ft=1700}
+ else if(/RB-?26|RB-X/i.test(n)){ft=1420}
+ else if(/1\.8 ?T\b|1\.8 20V|1\.8T/i.test(n)&&k==='i4'&&h0>=140){ft=260+1.6*h0;e1=Math.max(26,70-.55*(h0-150))}
+ else if(/2\.0 ?(TSI|TFSI)/i.test(n)&&h0>=160)ft=640+.25*h0;
+ else if(k==='i5')ft=1130*Math.pow(h0/400,.75);
+ else if(k==='i6')ft=1400*Math.pow(h0/510,.6);
+ else if(k==='v6'||k==='vr6')ft=Math.min(580+1.12*h0,h0*4.6);
+ else if(/^(v8|push|sc|f8|v10|v12|v12h|w12|w16)$/.test(k))ft=1570*Math.pow(h0/717,.42);
+ else if(/^rot/.test(k))ft=ip48(k==='rot3'?[[300,900],[500,1150]]:k==='rot4'?[[600,1100],[700,1250]]:[[110,350],[250,600],[280,720],[450,820]],h0);
+ else if(k==='b4'&&(h0>80||tb))ft=770*Math.pow(h0/300,.8);
+ else if(k==='f6')ft=1300*Math.pow(h0/500,.6);
+ else if(k==='vtec')ft=ip48([[70,270],[160,520],[220,720],[260,780],[400,950]],h0);
+ else if(tb&&k==='i3')ft=ip48([[30,110],[64,190],[95,280],[115,305],[304,620],[400,750]],h0);
+ else if(tb)ft=ip48([[40,150],[64,200],[85,245],[105,290],[125,335],[150,390],[180,470],[200,540],[265,690],[333,780],[421,900],[600,1100],[850,1300]],h0);
+ else ft=h0<=80?200+1.05*h0:Math.min(820,284+(h0-80)*2.4);
+ ft=Math.max(h0*1.12,Math.min(Math.max(1700,h0*1.08),ft));return{ft,fn:Math.min(ft,Math.max(h0*1.1,fn)),e1,tb:!!tb,ek:k}}
+const soft48=(y,C)=>y<=.7*C?y:C*(.7+.3*(1-Math.exp(-(y-.7*C)/(.3*C))));
+// kurulumun gücü: u klasik kademeler, X.eq katalog parçaları
+function pwr48(h0,u,X,I){const T=pwT48(),eq=X&&X.eq||{},R=X&&X.R,lv=i=>{const l=(u&&u[i])|0;return l?l/P[i][1].length:0},q=k=>eq[k]?pl48(pq48(eq[k])||.01,.4):0,mix=(a,b)=>a&&b?Math.min(1,Math.max(a,b)+.15*Math.min(a,b)):a||b,S=sup48(eq);
+ const kit=mix(lv(1)?.25+.75*lv(1):0,q('boost')),v={boost:kit,exh:mix(lv(2)?.3+.7*lv(2):0,q('exh')),ic:mix(lv(6)?.3+.7*lv(6):0,Math.max(q('ic'),q('awic')))};
+ const ecL=(u&&u[0])|0,ec=Math.max(ecL?[0,1,1.27,1.55][Math.min(3,ecL)]:0,eq.ecu&&R?.75+4*Math.min(.2,((CAT39.byId[eq.ecu]||{}).st||{}).pct||0):0);
+ const el=I.ek==='ev',W=el?T.e:kit||I.tb?T.t:T.n,lim=kit?I.ft:I.tb?Math.min(I.ft,h0*1.55):I.fn,C=Math.max(1,lim-h0);let M=0,w0=0;for(const k in W){if(k==='boost'&&!kit)continue;w0+=W[k];M+=W[k]*(v[k]!==undefined?v[k]:q(k))}if(!kit)M/=Math.max(.01,w0);
+ let g=I.e1*ec+C*M;const t0=.35*h0;if(!el&&g>t0)g=t0+(g-t0)*(.62+.38*S);
+ let d=0;const sz=cl(Math.pow(h0/150,.3),.6,1.4);for(const k in T.d)if(eq[k])d+=T.d[k]*pl48(pq48(eq[k])||.01,.4)*sz;
+ return{hp:h0+soft48(g+d,C),S,lim,kit:!!kit}}
+const engI48=(h0,E,c,ei)=>{const s=c.se48||c,q=s.stockEng;return ei?engF48(h0,E[5],isTb(E)||/turbo|\bTT\b|biturbo/i.test(E[0]),E[0]):engF48(h0,c.ek,c.tb,q?q.ad+' '+q.kod:c.n,heavy46(s))};
+function bal48(h0,u,E,c,ei){const X=PW48;if(!(h0>0))return h0;if(!X&&!(u[0]|u[1]|u[2]|u[6]))return h0;const real=X?X.ei:ei;return pwr48(h0,u,X,engI48(h0,E,c,real)).hp}
+// destek parçaları: devir sınırı, devir tepkisi ve soğutma da iyileşir
+st=(f=>function(id,u){const r=f.apply(this,arguments);try{const eq=r&&c39Eq(id,u);if(eq){const S=sup48(eq);r.sup48=S;if(S>0&&!r.ev&&!r.hv46){r.rl+=Math.round(350*S);if(r.c39){r.c39.cool=(r.c39.cool||0)+.8*S;r.c39.fly=Math.min(1.3,(r.c39.fly||0)+.35*S)}}}if(r&&!r.hv46&&eq){const g=eq.engine&&CAT39.byId[eq.engine],k=(EK[r.ek]||EK.i4).rl,b=g?g.st.e.rl||k:k;r.rl=Math.min(r.rl,b+(r.ek==='tdi'?700:1800))}}catch(e){err48('destek',e)}return r})(st);
+// etkisi boş kalmış ürünler
+{const D={bline:i=>({bk:/Tam set/.test(i.name)?.036:.027,fd:/Tam set/.test(i.name)?32:22}),meth:i=>{const k=(/Çift|300 psi/.test(i.name)?1.25:1)*(/%60/.test(i.name)?1.2:1);return{hp:Math.round(20*k),cool:+(3*k).toFixed(1),cap:45}}};CAT39.items.forEach(it=>{if(D[it.sl]&&!Object.keys(it.st||{}).length)it.st=D[it.sl](it)});pq48.C=null}
+// ürün yazısı: gerçek kazanç motora bağlıdır, kartın altındaki fark satırında görünür
+{const T=pwT48();CAT39.items.forEach(it=>{if(!it.spec||it.sl==='engine')return;let s=String(it.spec);const w=T.s[it.sl];if(w!==undefined||T.d[it.sl]!==undefined){const h=(T.d[it.sl]||0)*pl48(pq48(it.id)||.01,.4);s=s.replace(/\+\d+ HP(?! tavan)/,h>=1?'+'+Math.round(h)+' HP':'').replace(/yakıt \+\d+ HP tavan/,'yakıt debisi').replace(/tuning ×[\d.]+/,'')}else s=s.replace(/\+(\d+) HP(?! tavan)/,'$1 HP sınıfı').replace(/yakıt \+\d+ HP tavan/,'yakıt debisi').replace(/tuning ×[\d.]+/,'');if(w)s+=(s.trim()?' · ':'')+'destek +%'+(w*100*pl48(pq48(it.id)||.01,.7)).toFixed(0);it.spec=s.split(' · ').map(x=>x.trim()).filter(Boolean).join(' · ')})}
+// ---------- Tuning: motor potansiyeli ve destek şeridi ----------
+function pot48(o){const id=S.sel,D=seOn46(id,o),c=CARS[id],eq=c39Of(o).eq,ce=eq.engine&&CAT39.byId[eq.engine],ei=o.eng|0;let h0,I;if(ce){const E=vEng39(ce,c);h0=E[1];I=engF48(h0,E[5],/t|s/.test(ce.st.e.fl),E[0])}else if(ei){h0=ENG[ei][1];I=engI48(h0,ENG[ei],c,ei)}else{const s=D||c,q=s.stockEng||c;h0=q.hp;I=engF48(h0,q.ek,q.tb,(q.ad||'')+' '+(q.kod||''),heavy46(s))}const n=st(id,o.up,o.eng,o.gb).hp,kit=(o.up[1]|0)>0||!!eq.boost,W=pwT48().s,mis=I.ek==='ev'||heavy46(D||c)?[]:Object.keys(W).filter(k=>!eq[k]).sort((a,b)=>W[b]-W[a]);return{h0,n,ft:I.ft,fn:I.fn,I,kit,S:sup48(eq),mis}}
+function potUI48(o){try{const q=pot48(o),p=cl((q.n-q.h0)/Math.max(1,q.ft-q.h0),0,1);return`<div class="pw48"><b>⚙ Motor potansiyeli</b><div class="pb48"><i style="width:${(p*100).toFixed(0)}%"></i></div><small>${fmt(Math.round(q.h0))} → <b>${fmt(Math.round(q.n))}</b> / ~${fmt(Math.round(q.ft/10)*10)} HP${!q.I.tb&&!q.kit&&q.fn<q.ft-5?` · turbosuz en çok ~${fmt(Math.round(q.fn/5)*5)}`:''}</small>${q.I.ek==='ev'?'':`<div class="pb48 s"><i style="width:${(q.S*100).toFixed(0)}%"></i></div><small>Destek %${(q.S*100).toFixed(0)} · yüksek güçte verim %${(62+38*q.S).toFixed(0)}</small>`}${q.mis.length?`<div class="pm48">${q.mis.slice(0,4).map(k=>`<button data-a="sup48:${k}">+ ${SL39[k][1]} <small>%${(pwT48().s[k]*100).toFixed(0)}</small></button>`).join('')}</div>`:''}</div>`}catch(e){err48('pot',e);return''}}
+V31A.sup48=k=>{if(SL39[k]){goSlot44(SL39[k][0],k);SCR='tune'}};
+SCRH.tune=(f=>function(){const h=f.apply(this,arguments),o=S.own[S.sel];return o&&!o.tst?h.replace(/(<span class="el46">[\s\S]*?<\/span>)/,(m)=>m+potUI48(o)):h})(SCRH.tune);
 // PP: güç/ağırlık (logaritmik), tutuş, fren ve yere basma; 880 üstünde yumuşak sıkışma, 1170'e yaklaşır
 function pps48(x,k,c){return x<=k?x:k+c*(1-Math.exp(-(x-k)/c))}
 function pp48(u){const p=145+290*Math.log(1+u.hp/u.kg/.08)+190*pps48(u.grip-.8,.32,.42)+pps48(u.brake,64,40)/2+30*Math.min(1.4,u.df||0);return Math.max(300,p<=880?p:880+290*(1-Math.exp(-(p-880)/290)))}
@@ -10198,6 +10254,7 @@ body.hudM #ckh46,body.hudM #pbad{display:none!important}@media(pointer:fine){bod
 #c39q:not(:placeholder-shown){border-color:#ffd23f!important;box-shadow:0 0 0 2px rgba(255,210,63,.35)}
 .tq48{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,210,63,.13);border:1px solid #ffd23f;color:#ffe48a;border-radius:9px;padding:6px 10px;margin:0 0 7px;font-size:13px}.tq48 b{overflow-wrap:anywhere;min-width:0}#menu .tq48 button{margin-left:auto;min-height:36px;padding:4px 12px;font-size:12.5px}
 .oemh48{display:flex;flex-direction:column;gap:2px;margin:0 0 7px}.oemh48 b{font-size:15px}.oemh48 small{color:#a9b7cc;font-size:12px;line-height:1.4}.oemf48{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px}#menu .oemf48 button{min-height:36px;padding:5px 11px;font-size:12.5px}.oemf48 .on{border-color:#7be0a0;color:#d8ffe6}.oem48>i{font-size:22px;font-style:normal}#menu .oemg48{width:100%;min-height:40px;margin:0 0 7px;font-size:13px}.oemo48 .c39f select,.oemo48 .c39st{display:none}.oemo48 .c39f{display:block}.oemo48 .c39f input{width:100%;box-sizing:border-box}.c39sb button[data-a="c39sb:oem"]{border-color:#c9a24a}
+.pw48{display:block;margin:8px 0;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;line-height:1.45}.pw48>b{display:block;margin-bottom:5px}.pw48 small{display:block;color:#b5c2d6;font-size:12px}.pw48 small b{color:#fff}.pb48{height:7px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:3px 0}.pb48 i{display:block;height:100%;background:linear-gradient(90deg,#e0a02a,#ff5a3c)}.pb48.s{margin-top:7px}.pb48.s i{background:#4ac58a}.pm48{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#menu .pm48 button{min-height:34px;padding:4px 9px;font-size:12px}.pm48 small{display:inline!important}
 `;document.head.appendChild(st)}
 try{applyGfx()}catch(e){}
 requestAnimationFrame(loop);
