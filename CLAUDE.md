@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v51.0-U**). Depoda bu HTML, CLAUDE.md, `index.html` (Cloudflare girişi, v33), `apk/` (Android kabuğu) ve `.github/workflows/build-apk.yml` izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v51.1-V**). Depoda bu HTML, CLAUDE.md, `index.html` (Cloudflare girişi, v33), `apk/` (Android kabuğu) ve `.github/workflows/build-apk.yml` izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 **Canlı adres (Cloudflare Workers, v34'ten beri):** `https://skoda-model.hyk1804.workers.dev` — kullanıcı panelden kurdu: `skoda-model` Workers projesi `main` dalına bağlı, yalnız `./dist` (`index.html` + `Skoda_Trafik_Yarisi_3D.html`) yayınlanır, her `main` push'unda otomatik güncellenir. GLB'ler yine GitHub raw'dan iner. Cloudflare bağdaştırıcısında Pages/Workers izni yok; yayın için bağdaştırıcı gerekmez.
 
@@ -22,7 +22,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v51.0-U**). Depoda bu H
 - **Veri denetimi zorunludur:** araç, motor, şanzıman ya da parça verisine dokunan her sürümde `node tools/audit_data.js` çalıştırılır; çıkış kodu 0 olmadan yayın yapılmaz. Çıktıdaki `✔ / ≈` sayıları sürüm notuna yazılır.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B → 28.7-C → 28.8-D → 28.9-E → 29.0-F → 29.5-G → 29.6-H → 29.7-I → 29.8-J → 29.9-K → 30.0-L → 31.0-M → 32.0-N → 32.1-O → 33.0-P → 33.1-Q → 33.2-R → 34.0-S → 35.0-T → 36.0-U → 36.1-V → 37.0-W → 38.0-X → 39.0-Y → 39.1-Z → 40.0-A → 40.1-B → 41.0-C → 42.0-D → 43.0-E → 43.1-F → 43.2-G → 43.3-H → 44.0-I → 44.1-J → 45.0-K → 46.0-L → 47.0-M → 48.0-N → 48.1-O → 48.2-P → 48.3-Q → 49.0-R → 50.0-S → 50.1-T → 51.0-U). v51'den beri **tek kaynak** vardır: `<body>` başındaki `var SURUM="51.0-U"` (yama betiğinde `SURUM`). Yükleme ekranı, üst bar, GT Menüsü ve Ayarlar bunu okur; sürüm başka yere elle yazılmaz.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B → 28.7-C → 28.8-D → 28.9-E → 29.0-F → 29.5-G → 29.6-H → 29.7-I → 29.8-J → 29.9-K → 30.0-L → 31.0-M → 32.0-N → 32.1-O → 33.0-P → 33.1-Q → 33.2-R → 34.0-S → 35.0-T → 36.0-U → 36.1-V → 37.0-W → 38.0-X → 39.0-Y → 39.1-Z → 40.0-A → 40.1-B → 41.0-C → 42.0-D → 43.0-E → 43.1-F → 43.2-G → 43.3-H → 44.0-I → 44.1-J → 45.0-K → 46.0-L → 47.0-M → 48.0-N → 48.1-O → 48.2-P → 48.3-Q → 49.0-R → 50.0-S → 50.1-T → 51.0-U → 51.1-V). v51'den beri **tek kaynak** vardır: `<body>` başındaki `var SURUM="51.1-V"` (yama betiğinde `SURUM`). Yükleme ekranı, üst bar, GT Menüsü ve Ayarlar bunu okur; sürüm başka yere elle yazılmaz.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -1026,6 +1026,86 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 | High Speed Ring | 13,8 → 2,9 | 27,4 → 14,4 | 53,3 → 10,1 |
 | Suzuka | 37,5 → 12,9 | 21,6 → 16,3 | 14,4 → 6,7 |
 - **Doğrulanamayan**: gerçek telefon ve ekran kartında FPS, dokunma hissi, sürüş hissinin öznel dengesi.
+
+### v51.1-V — 65 yeni Volkswagen Golf & Polo, 3 yarış serisi, 5 Kafe kitabı, 3 görev (`tools/patch_v530.py`, `tools/build530.sh`; taban `backup_v48.3-Q.html` + v49–v52 modülleri)
+- **Derleme**: modüller scratchpad `v530/` = v520 kopyası + `a_vw53.js` (malzeme/geometri onarımı) → `b_kar53.js` (kariyer içeriği). Araç tablosu `rows53.py` (65 satır), araca özel onarımlar `ext53.py` (`EXT`, `INT3D`, `PP53` plaka, `LA53` lamba, `PLK53` plaka yazısı), küçük resimler `th53.json`; `hooks.py` bunları `F46/MB46/ENG46/ENGOPT47/BASE47/NM48/ALI46/TH46` tablolarına yazar. Hatalar `V53.er`.
+- **Filo 159 araç** (`g95`–`g159`). Yüklenen 74 dosyanın 9'u kopyaydı ve `ALI46` takma adıyla asıl modele bağlandı: `1976_…gti_mk1`→g96, `1992_…gti_mk2`→g102, `golf_gti_2014 (2)`→g114, `vecarz (1)`→g118, `golf_8_r-line (1)`→g125, `polo_2017`→g151, `2023_polo_gti (1)` ve `(2)`→g154, `2015_polo_r_wrc`→g157.
+- **Yeni `CARS[id]` onarım alanları**: `cy:1` (renksiz dışa aktarılmış malzemeleri addan tanır, `kind53`), `cm:[[desen, tür]]` (body blk gls rub rim rimd chr met cal redp int lea crb plt mir wht lmp drv, cam: win clr red ora), `bc` fabrika rengi, `sp53` (aynı malzemeyi konuma göre ayırır), `vc53` (köşe rengi), `cr/crm` (bileşen), `wk53` (tek teker → dört), `rk53` (eksik ön jant), `nr53` (bozuk normal), `rf53` (atlas boyasında referans renk), `lf53` (gövde yüksekliği), `nf53` (whFix52 atla), `sh53/sr53` (direksiyon göbeği / duruşu), `in53` (3B iç mekânı zorla), `pp:[ön y, arka y]` ve `px53:[x, ölçek]` (plaka), `la53:[far x,y, stop x,y]`, `con:1` (konsept; 2. El Pazarı'nda çıkmaz). Ayna yerine konmuş renkli LEFT/RIGHT dokusu kendiliğinden düz aynaya döner (`mirTex53`).
+- **Sıra kuralı**: `whFix52` gövdeden tekerleğe parça taşıdığı için boya işareti en dış `prepModel` sarmalayıcısında bir kez daha temizlenir; yeni sarmalayıcı bunun içine yazılmamalı.
+- **Kariyer**: seriler `polc` VW Polo Kupası (PP 560; İstanbul, Montreal, HSR, Goodwood), `gtir` Golf GTI & R Mirası (PP 680; Nürburgring, Spa, RBR, Suzuka), `wobh` Wolfsburg Hatchback Kupası (PP 620; Monza, Yas, Montreal, İstanbul); logoları elle çizilmiş SVG (`LX53`, `logo51` sarmalayıcısı). Kafe 50 → 55 kitap (yeni kitaplar sonda; `S.cafe` indeksleri değişmez), 2 ekstra menü (`glf53`, `plo53`). Görevler `pcl` (Polo V GTI, %8 yakıt + temiz tur), `gwt` (Golf VII GTI, Spa yağmur, geçiş), `r32` (Golf IV R32, Monza, hedef `idl44` ideal turu ×1,30/1,20/1,12): üçü de `loan48` ödünç aracıyla. 65 müze kartı, `GEN46.Golf/Polo`, 4 koleksiyon, 3 başarım (`gti53 wrc53 har53`).
+- **Veri**: yeni araçların 260 temel değerinden 216'sı kaynaklı (`CSR48`; çoğu auto-data.net, ayrıca VW Newsroom, carspecs.us, zeperfs, juwra). Kaynaksız kalanlar `≈`. Uydurma motor kodları: `EVO4R` (Mk8.5 R'nin 333 HP'lik motoru), `EA390TT` (Design Vision), `WRC16`, `RX20`; gerçek kod bulunursa değiştirilmeli. Üretimde „Polo R" yoktur; o dosya R-Line donanımıdır (`g152`).
+- **Test araçları**: `tools/fleet460.js a-b` (yön, zemin, teker, direksiyon, iç mekân), `tools/ga46.js` (GT Auto 3 donanım), `tools/paint470.js a-b`, `tools/kok46.js` (kokpit), `tools/plk53.js` (plakalı ön/arka görüntü), `tools/far53.js` (lamba yeri), `tools/lam53.js <id> x0,x1,y0,y1 on|arka` (bölgedeki malzemeler), `tools/ray53.js` (sürücü gözünden ışın), `tools/mk53.js`, `tools/whl53.js`, `tools/t53.js <icerik|ui|yaris|gorev> <görünüm> [ad]`.
+- **Test tuzağı**: `clr` cam türü arkada koyu tekne varsa gri görünür; far siyah görünüyorsa önce `lam53.js` ile malzeme adına bak. Red Bull Ring'de 5 rakipli yarış başsız tarayıcıda 2–3 dk yüklenir, takılma değildir.
+- **Sonuç** (kullanıcı kararıyla yalnız hedefli testler): filo testi 65/65 (yön, zemin, 4 teker, direksiyon); GT Auto 195 ölçümde yüzen/gömülü/tekerleğe değen parça 0; boya 60/60 (iki işaretli araçta yalnız saydam rozet zemini görünüyor); kokpit ve lamba yerleri 65 araçta görüntüyle bakıldı; 3 serinin yarışı ve 3 görev açıldı; `t53 ui` dört görünümden üçünde (masaüstü, dikey, yatay) kesilme ve taşma 0; v51.0-U kaydı ve bozuk kayıt 67/67; `audit_data` 32.061 kontrol, 0 sorun (ralli araçları için güç–hız alt sınırı .15: son hızı vites oranı sınırlar), araç ✔ 567/636, parça ✔ 1.395/8.838; 0 sayfa/konsol hatası
+- **Doğrulanamayan**: gerçek telefon ve ekran kartında FPS, indirme süresi ve dokunma hissi; yeni serilerin gerçek sürüşle zorluğu. Ralli araçlarında (`g155`–`g159`) sponsor kaplaması modelin kendisindedir ve boyanmaz.
+
+| Kimlik | Araç | Fabrika motoru | 3B kokpit | Özel düzeltme |
+|---|---|---|---|---|
+| `g95` | Golf I (1974) | FH 70 HP | var | direksiyon duruşu, plaka |
+| `g96` | Golf I GTI 1.6 (1976) | EG 110 HP | var | — |
+| `g97` | Golf I GTI 1.6 5 Vites (1979) | EG 110 HP | var | iç mekân rengi, yabancı plaka |
+| `g98` | Golf I GTI 1.8 (1983) | DX 112 HP | var | boş plaka siyahlandı |
+| `g99` | Golf I Cabriolet (1990) | 2H 98 HP | var | yön elle, plaka yazısı |
+| `g100` | Golf II (1986) | EZ 72 HP | 2B | far camı ayrıldı |
+| `g101` | Golf II GT (1988) | RP 90 HP | 2B | — |
+| `g102` | Golf II GTI 16V 2.0 (1992) | 9A 134 HP | var | — |
+| `g103` | Golf III GTI 2.0 (1994) | 2E 115 HP | var | malzeme onarımı, ayna dokusu |
+| `g104` | Golf III GTI 16V (1996) | ABF 150 HP | var | malzeme, stop camı, direksiyon göbeği, plaka yazısı |
+| `g105` | Golf IV (1999) | AKL 101 HP | var | boya kaput rengine göre, yabancı plaka + „V" etiketi silindi |
+| `g106` | Golf IV GTI (2001) | AUQ 180 HP | var | malzeme, direksiyon göbeği |
+| `g107` | Golf IV R32 (2003) | BFH 241 HP | var | plaka yuvası |
+| `g108` | Golf V GTI (2005) | AXX 200 HP | var | plaka yuvası, stop yeri |
+| `g109` | Golf V GTI EA888 (2008) | CAWB 200 HP | var | plaka yuvası |
+| `g110` | Golf V GT (2006) | BMN 170 HP | var | malzeme, far yeri |
+| `g111` | Golf VI R (2010) | CDLF 270 HP | 2B | malzeme onarımı |
+| `g112` | Golf VII GTI (2013) | CHHB 220 HP | var | ön plaka |
+| `g113` | Golf VII GTI Performance (2014) | CHHA 230 HP | var | — |
+| `g114` | Golf VII GTI „Street” (2014) | CHHB 220 HP | var | malzeme onarımı |
+| `g115` | Golf VII GTI „Track Day” (2014) | CHHA 230 HP | var | malzeme onarımı |
+| `g116` | Golf VII R (2014) | CJXC 300 HP | var | malzeme, plaka yuvası |
+| `g117` | Golf VII GTI Clubsport (2016) | CJXE 265 HP | var | — |
+| `g118` | Golf VII.5 GTI Performance (2017) | DLBA 245 HP | var | stop camı kırmızıya döndü |
+| `g119` | Golf VII.5 GTI „Carbon” (2018) | DLBA 245 HP | var | malzeme, arka cam etiketi silindi |
+| `g120` | Golf VII.5 R 310 (2017) | DJHA 310 HP | var | malzeme onarımı |
+| `g121` | Golf VII.5 R (2019) | DNUE 300 HP | var | — |
+| `g122` | Design Vision GTI (2013) | EA390TT 503 HP | var | — |
+| `g123` | Design Vision GTI „Wörthersee” (2013) | EA390TT 503 HP | var | — |
+| `g124` | Golf VIII (2020) | DFYA 150 HP | var | gövde–cam ayrıldı, direksiyon göbeği |
+| `g125` | Golf VIII R-Line (2020) | DFYA 150 HP | var | malzeme, plaka |
+| `g126` | Golf VIII GTI 2020 (2020) | DNPA 245 HP | 2B | köşe renginden parça ayrıldı |
+| `g127` | Golf VIII GTI (2021) | DNPA 245 HP | var | malzeme, plaka |
+| `g128` | Golf VIII GTI DSG (2022) | DNPA 245 HP | var | far ve stop camı |
+| `g129` | Golf VIII GTI 380 (2024) | DNPA 245 HP | var | plaka |
+| `g130` | Golf VIII R (2021) | DNFC 320 HP | var | malzeme onarımı |
+| `g131` | Golf VIII R Performance (2022) | DNFC 320 HP | var | iç ekranlar, plaka |
+| `g132` | Golf VIII R „Estoril” (2023) | DNFC 320 HP | var | gövde 5 cm kalktı, malzeme, plaka yazısı silindi |
+| `g133` | Golf VIII.5 GTI (2025) | DNPD 265 HP | var | malzeme onarımı |
+| `g134` | Golf VIII.5 GTI „Kings Red” (2025) | DNPD 265 HP | var | stop camı, malzeme |
+| `g135` | Golf VIII.5 GTI Clubsport (2025) | DNFG 300 HP | var | malzeme, ayna, plaka yazısı |
+| `g136` | Golf VIII.5 R (2025) | EVO4R 333 HP | var | plaka |
+| `g137` | Golf VIII.5 R Black Edition (2025) | EVO4R 333 HP | var | plaka |
+| `g138` | Golf VIII.5 R Variant (2025) | EVO4R 333 HP | var | plaka |
+| `g139` | Golf VIII.5 R Variant Performance (2025) | EVO4R 333 HP | var | malzeme, gövde rengi, plaka yazısı |
+| `g140` | Polo II Coupé (1986) | MH 55 HP | var | iç mekân rengi, yabancı plaka |
+| `g141` | Polo III Harlekin (1995) | AEE 75 HP | var | 4 renk korunur |
+| `g142` | Polo Classic (2000) | AEE 75 HP | 2B | malzeme, „LADBOYZ" plakası silindi |
+| `g143` | Polo Variant (1998) | AEE 75 HP | var | gösterge rengi |
+| `g144` | Polo V (2010) | CGGB 85 HP | var | malzeme, plaka yuvası |
+| `g145` | Polo V TSI (2012) | CBZB 105 HP | 2B | bozuk normaller, eksik ön jantlar |
+| `g146` | Polo V Highline (2013) | CJZC 90 HP | var | plaka yazısı |
+| `g147` | Polo V GTI 5 Kapı (2015) | DAJA 192 HP | var | tek tekerden dört teker, yön elle |
+| `g148` | Polo V GTI 1.4 TSI (2011) | CAVE 180 HP | var | plaka yuvası |
+| `g149` | Polo V GTI „Carbon Aero” (2012) | CAVE 180 HP | var | malzeme, plaka |
+| `g150` | Polo V GTI 1.8 TSI (2015) | DAJA 192 HP | var | malzeme, ayna rengi |
+| `g151` | Polo Sedan (2017) | CWVA 110 HP | var | göstergeler, far yeri |
+| `g152` | Polo VI R-Line (2022) | DLAC 95 HP | var | — |
+| `g153` | Polo VI GTI (2022) | DNAA 207 HP | var | — |
+| `g154` | Polo VI GTI „Ascot” (2023) | DNAA 207 HP | var | plaka yazısı |
+| `g155` | Polo R WRC 2013 (2013) | WRC16 315 HP | var | 3B kokpit açıldı |
+| `g156` | Polo R WRC 2015 (2015) | WRC16 318 HP | var | model 2° eğikti, düzeltildi; 3B kokpit açıldı |
+| `g157` | Polo R WRC „Red Bull” (2016) | WRC16 318 HP | 2B | — |
+| `g158` | Polo R WRX (2015) | RX20 570 HP | 2B | plaka yeri |
+| `g159` | Polo R WRX Prototip (2014) | RX20 570 HP | 2B | — |
 
 ## Yükleme ve bellek
 
