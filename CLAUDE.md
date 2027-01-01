@@ -1,7 +1,7 @@
 # CLAUDE.md — Skoda Trafik Yarışı 3D
 
 Tek dosyalık Three.js (r128) tarayıcı oyunu. Arayüz Türkçedir; yeni metinler de Türkçe yazılır.
-Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v51.1-V**). Depoda bu HTML, CLAUDE.md, `index.html` (Cloudflare girişi, v33), `apk/` (Android kabuğu) ve `.github/workflows/build-apk.yml` izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
+Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v51.2-W**). Depoda bu HTML, CLAUDE.md, `index.html` (Cloudflare girişi, v33), `apk/` (Android kabuğu) ve `.github/workflows/build-apk.yml` izlenir; yedekler (`backup_v*.html`) ve `tools/` yerel kalır (`.git/info/exclude`), commit'e girmez.
 
 **Canlı adres (Cloudflare Workers, v34'ten beri):** `https://skoda-model.hyk1804.workers.dev` — kullanıcı panelden kurdu: `skoda-model` Workers projesi `main` dalına bağlı, yalnız `./dist` (`index.html` + `Skoda_Trafik_Yarisi_3D.html`) yayınlanır, her `main` push'unda otomatik güncellenir. GLB'ler yine GitHub raw'dan iner. Cloudflare bağdaştırıcısında Pages/Workers izni yok; yayın için bağdaştırıcı gerekmez.
 
@@ -22,7 +22,7 @@ Dosya: `Skoda_Trafik_Yarisi_3D.html` (güncel sürüm: **v51.1-V**). Depoda bu H
 - **Veri denetimi zorunludur:** araç, motor, şanzıman ya da parça verisine dokunan her sürümde `node tools/audit_data.js` çalıştırılır; çıkış kodu 0 olmadan yayın yapılmaz. Çıktıdaki `✔ / ≈` sayıları sürüm notuna yazılır.
 - **Satır içi yorum tuzağı**: kod tek satırlarda yoğun; yamada `kod; // yorum` eklerken yorumun ardından **aynı satırda kod kalmamalı** (v19.4 geliştirirken `car.rotation.set(...)` ve düğme işleyicileri bu yüzden yorumda kaldı; `node --check` yakalamaz). Yama sonrası yeni `//` yorumlarını listeleyip satır sonuna kadar yalnız yorum olduğunu doğrula (`tools/patch_v194.py` sonrası kontrol betiği CLAUDE.md'deki tarif gibi).
 - **Nürburgring ve Trafik Modu bozulmaz.** Yeni pistlere özel davranış `TRACKS[CURT].light` veya `CURT==='lm'|'spa'` ile korunur; Nürburgring kodu yolu aynı kalır.
-- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B → 28.7-C → 28.8-D → 28.9-E → 29.0-F → 29.5-G → 29.6-H → 29.7-I → 29.8-J → 29.9-K → 30.0-L → 31.0-M → 32.0-N → 32.1-O → 33.0-P → 33.1-Q → 33.2-R → 34.0-S → 35.0-T → 36.0-U → 36.1-V → 37.0-W → 38.0-X → 39.0-Y → 39.1-Z → 40.0-A → 40.1-B → 41.0-C → 42.0-D → 43.0-E → 43.1-F → 43.2-G → 43.3-H → 44.0-I → 44.1-J → 45.0-K → 46.0-L → 47.0-M → 48.0-N → 48.1-O → 48.2-P → 48.3-Q → 49.0-R → 50.0-S → 50.1-T → 51.0-U → 51.1-V). v51'den beri **tek kaynak** vardır: `<body>` başındaki `var SURUM="51.1-V"` (yama betiğinde `SURUM`). Yükleme ekranı, üst bar, GT Menüsü ve Ayarlar bunu okur; sürüm başka yere elle yazılmaz.
+- Sürüm etiketi her tesliminde artar (18.4-U → 18.5-V → … → 19.1-B → 19.2-C → 19.3-D → 19.4-E → 19.5-F → 19.6-G → 20.0-H → 20.1-I → 20.2-J → 20.3-K → 21.0-L → 21.1-M → 22.0-N → 22.1-O → 22.2-P → 23.0-Q → 23.1-R → 24.0-S → 25.0-T → 25.1-U → 26.0-V → 26.5-W → 27.0-X → 27.5-Y → 28.0-Z → 28.5-A → 28.6-B → 28.7-C → 28.8-D → 28.9-E → 29.0-F → 29.5-G → 29.6-H → 29.7-I → 29.8-J → 29.9-K → 30.0-L → 31.0-M → 32.0-N → 32.1-O → 33.0-P → 33.1-Q → 33.2-R → 34.0-S → 35.0-T → 36.0-U → 36.1-V → 37.0-W → 38.0-X → 39.0-Y → 39.1-Z → 40.0-A → 40.1-B → 41.0-C → 42.0-D → 43.0-E → 43.1-F → 43.2-G → 43.3-H → 44.0-I → 44.1-J → 45.0-K → 46.0-L → 47.0-M → 48.0-N → 48.1-O → 48.2-P → 48.3-Q → 49.0-R → 50.0-S → 50.1-T → 51.0-U → 51.1-V → 51.2-W). v51'den beri **tek kaynak** vardır: `<body>` başındaki `var SURUM="51.2-W"` (yama betiğinde `SURUM`). Yükleme ekranı, üst bar, GT Menüsü ve Ayarlar bunu okur; sürüm başka yere elle yazılmaz.
 - Ortamda başsız Chromium + Playwright var (SwiftShader WebGL, yavaş). CDN'ler (jsDelivr/cdnjs) ağdan kapalı: `npm pack three@0.128.0` ile yerel kopya alınır ve Playwright `page.route` ile CDN + `raw.githubusercontent.com/.../main/*` istekleri yerel dosyalara yönlendirilir (`tools/serve.js`). Böylece oyun uçtan uca başsız çalıştırılabilir (`tools/game.js`). Gerçek GPU/FPS/telefon belleği yine doğrulanamaz; bunlar için kullanıcıya dürüstçe "doğrulanamadı" denir.
 - `pip install` izinli değil. Draco sıkıştırmalı GLB'ler (İstanbul, Nürburgring) Python'da çözülemez: tarayıcıda DRACOLoader ile çözülüp dünya-uzayı üçgenler dışa aktarılır (`tools/dump.*` → `ist_geo.bin`/`ist_meta.json`, okuyucu `tools/geo.py`, dikey ışın `tools/ray.py`, doku rengi `tools/matcol.py`).
 
@@ -1106,6 +1106,105 @@ v19.4 alanları: `cp` (sıralı kontrol noktaları `[x,z]`, start→ileri), `cpr
 | `g157` | Polo R WRC „Red Bull” (2016) | WRC16 318 HP | 2B | — |
 | `g158` | Polo R WRX (2015) | RX20 570 HP | 2B | plaka yeri |
 | `g159` | Polo R WRX Prototip (2014) | RX20 570 HP | 2B | — |
+
+### v51.2-W — 79 yeni Škoda & VW modeli, kokpit kamerası, tüm filoya fabrika seçenekleri, OEM Tuning, 5 seri (`tools/patch_v540.py`, `tools/build540.sh`; taban `backup_v48.3-Q.html` + v49–v53 modülleri)
+- **Derleme**: modüller scratchpad `v540/` = v530 kopyası + `a_arac54` (model onarımı) → `a_kam54` (ölçülmüş kokpit gözleri) → `b_kokpit54` → `c_kay54` (kaynak kaydı) → `c_oem54` → `d_kariyer54`. `tools/dev54.sh` → `dev54.html`, ad denetimi `tools/chk54.py`. Araç tablosu `rows54.py`, araca özel onarımlar `ext54.py`, mevcut filoya ek seçenekler `ops54.py`, küçük resimler `th54.json`; hepsi `hooks.py` ile tabana yazılır. `oem54_items.txt` kataloğa `c39San41`'den **önce** girer (yoksa kayıtlı parçalar açılışta silinir). Hatalar `V54.er`.
+- **Filo 237 araç** (`g160`–`g238` yeni, `g25` ve `g66` yok). Takma ad olanlar: `volkswagen_van_t6 (1).glb`→g231 (birebir kopya), `volkswagen_beetle_grc.glb`→g218 (aynı modelin seyreltilmişi), onarılan ya da bölünen özgün dosyalar → yeni dosyalarının aracı.
+- **g66 (2011 Touareg II) kaldırıldı**: `old47()` her slotun bedelini ve parça payını kasaya, takılı parça, motor ve şanzımanı depoya verir; `g66`/`g66@i` donör motorları aynı kodlu yeni Touareg'e (`g208`/`g208@i`) bağlanır.
+- **Yeni GLB dosyaları** (`tools/glbfix54.py` üretir: düğüm süzgeci, dosya birleştirme, `--tek` tekerlek üretimi, `--pis` dönüşümü köşelere işleme): `volkswagen_golf_iii_5_door.glb`, `volkswagen_golf_iii_variant.glb`, `volkswagen_polo_iv_3_door.glb`, `volkswagen_polo_iv_5_door.glb` (iki araçlık paketler bölündü), `skoda_fabia_i_hatchback.glb`, `skoda_fabia_i_combi.glb`, `skoda_fabia_i_sedan.glb`, `skoda_octavia_i_combi.glb`, `volkswagen_touran_i_fl.glb` (kesme içeren matris three.js'te logoları havaya savuruyordu).
+- **Tekerleği tamamlanan modeller**: Fabia I Hatchback, Fabia I Combi, Fabia I Sedan, Octavia I Combi (dosyada takılı teker yoktu), Passat V8 Star (düz kapak yerine üretilmiş lastik + 3B jant), Constellation (üçüncü aks artık dönüyor, `ax54`), Caddy III (ön tekerler 6,6 cm havadaydı).
+- **Yeni `CARS[id]` onarım alanları**: `nn54` (karışmış malzeme adı yerine düğüm adı), `kp54` (tek malzemeli modelde bağlı bileşen → parça türü; `tools/bil54.js` üretir), `uv54` (atlas bölgesi → tür), `tk54` (üretilmiş teker), `ax54` (ek aks), `dk54` (açık kapıyı kapat), `ck54` (eksik cam), `wy54` (teker yüksekliği), `nt54` (bozuk pişmiş doku), `kn54` (adı yüzünden atılan parçayı koru), `sn54` (malzeme adından direksiyon), `cab54` (sürücüsü ön aksın üstünde oturan van). `mat46` `k54_<tür>` adlı malzemeyi doğrudan türüne gönderir.
+- **Kokpit kamerası**: `KAM54[id]=[x,y,z,a]` göz noktası ve torpido çizgisinin eğimi; `ckPit54` bakışı, torpido çizgisi ekranın altından %32'ye düşecek biçimde eğer (yatay 62°, dikey telefon 84°). Ölçüm `tools/kam54.js <ids>` (elle düzeltme `kam/elle.json`), tablo `kamtab.py`, pist görüntüsü `tools/pkok54.js <görünüm> <ids>`. `int3d` bu tablodan gelir. **Yeni araç eklenince `kam54.js` koşulmalı**, yoksa araç 2B kokpite düşer. Telefonda küçük gösterge (`#ckh46`) gizlidir, büyük küme yeter.
+  - **3B iç mekân + dönen direksiyon**: 203 araç. **3B iç mekân, direksiyon sabit**: 1 (T1 Samba, simit gövdeyle tek parça). **2B dönem kokpiti**: 33 araç (modelde iç mekân ya da direksiyon yok): Fabia II (2007), 1000 MB (1966), Karmann Ghia (1970), Jetta II CL (1984), Sharan (2000), Passat B6 Variant (3B Tarama) (2007), Typ 82 „Kübelwagen” (1943), T-25 Prototip Tank (1943), T 50 Orta Tank (1952), T 56 Ağır Tank (1956), Golf II (1986), Golf II GT 1.8 (1988), Golf VI R (2010), Golf VIII GTI 2020 (2020), Polo Classic (2000), Polo V TSI (2012), Polo R WRX (2015), Polo R WRX Prototip (2014), Favorit (1989), Garde (1982), Octavia I Combi (1998), Golf Plus (2011), Touareg II (2013), GTI Roadster VGT Gr.3 (2014), GTI Roadster Vision GT (2014), Passat V8 Star (2002), T1 Kastenwagen (1955), T2 Campervan (1974), T3 Caravelle (1984), T4 Multivan (1996), Caddy IV Kastenwagen (2017), Crafter Kastenwagen (2017), Delivery 9.150 (2011).
+- **Fabrika seçenekleri**: 143 araçta birden çok motor/şanzıman (664 satır). Seçenekler `ENGOPT47`'de yalnız **sona** eklenir, kayıtta sıra numarası (`cf47.e`) durur. Yarış, konsept, tek motorlu özel seri ve adında motoru yazan modellere eklenmedi.
+- **Tuning**: 324 fabrika motor kodu (`OEM48`), 33 fabrika şanzımanı (gerçek oranlar `RR48`, tork sınırı `GC48T`; `≈` işaretli sınırlar tahmindir) ve 58 VW/Škoda performans parçası (fren, DCC/ralli süspansiyon, Haldex/Syncro/Torsen/VAQ, IS20/IS38/K04, Akrapovič egzoz, aero, jant). Katalog kimliği `m.vw.x.*` / `m.skoda.x.*`. XL Sport için yeni motor sesi ailesi `v2` (270°/450° ateşleme, 11.000 dev/dk).
+- **Kariyer**: seriler `supk scic skok vanc rlxp` (logoları `LX53`'te elle çizilmiş SVG). Ticari seri sürerken `van54()` klasik ve büyük vanlara rakip izni verir; kamyon ve Crafter yine çıkmaz. Kafe 60 kitap, ekstra menü 20; görevler `w12 grc v8s bul ors` (ödünç araçla); haftalık etkinlik 16 (`EVF54` araç koşulu); 17 koleksiyon, 61 başarım, 8 yeni nesil sayfası. Bütün listelere yalnız sona ekleme yapıldı.
+- **Veri**: araç ✔ 758/948 değer (güç 217, tork 186, ağırlık 167, son hız 188), parça ✔ 1.403/8.929; `audit_data` 33.661 kontrol. Kaynaksızlar `≈`: birçok yeni modelin ağırlığı ve torku, şanzıman sınırlarının çoğu, `EVO4R` (Golf VIII.5 R'nin gerçek motor kodu bulunamadı), `EA390TT`, `WRC16`, `RX20`, `W12S/W12C/W12N`, `GRC`, `V8STAR`.
+- **Test araçları**: `tools/t54.js <kayit|ui|tuning|yaris|gorev|cfg> <görünüm> [süzgeç]`, `tools/yak54.js <etiket> id@f,r,n,b,s,d,u` (büyük görüntü), `tools/isn54.js "id@görünüm:x,y"` (ekrandaki noktanın malzemesi), `tools/gor54.js`, `tools/ga54.sh` (GT Auto, 79 araç × 3 donanım). Testlerde geliştirme yapısı için `HTML=dev54.html`.
+- **Sonuç** (kullanıcı kararıyla yalnız hedefli testler, en çok 2 tarayıcı): 79 araçta yön, zemin, teker, direksiyon; GT Auto 237 ölçümde yüzen/gömülü/tekerleğe değen parça 0 (tek bulgu olan Derby çeki kancası düzeltildi ve yeniden ölçüldü); boya, lamba ve plaka 79 araçta görüntüyle denetlendi; konfigüratör 237 araç; g66'lı kayıt 11 kontrol; Tuning 9; arayüz üç görünümde 16'şar kontrol, kesilme ve taşma 0; 5 yeni seri + Ağır Çelik Kupası yarışı açıldı, rakipler seriye uygun; 5 görev; eski kayıtlar v45–v51.1 + yarım + bozuk; 0 sayfa/konsol hatası.
+- **Doğrulanamayan**: gerçek telefon ve ekran kartında FPS, indirme süresi ve dokunma hissi; V2 motor sesinin kulakla dengesi; yeni seri ve görevlerin gerçek sürüşle zorluğu. Passat V8 Star yarış gövdesi olduğundan boyanmaz.
+
+| Kimlik | Araç | Fabrika motoru (+ek seçenek) | Kokpit | Özel düzeltme |
+|---|---|---|---|---|
+| `g160` | Škoda Favorit (1989) | 781135 · 1.3 (135 L) · 58 HP (+2) | 2B | — |
+| `g161` | Škoda Garde (1982) | 74312X · 1.2 (120 LS) · 55 HP | 2B | — |
+| `g162` | Škoda 110 Super Sport Prototip (1971) | 720K · 1.1 R4 · 73 HP (+1) | 3B | — |
+| `g163` | Škoda Octavia I Combi (1998) | AGN · 1.8 20V · 125 HP (+4) | 2B | teker takıldı, kırık cam katmanı silindi |
+| `g164` | Škoda Octavia III RS (2014) | CHHB · 2.0 TSI · 220 HP (+1) | 3B | — |
+| `g165` | Škoda Octavia III RS 230 (2015) | CHHA · 2.0 TSI · 230 HP | 3B | karışık malzeme adları düğüm adından |
+| `g166` | Škoda Octavia III Combi FL (2017) | CZDA · 1.4 TSI · 150 HP (+4) | 3B | yansımalı plaka silindi |
+| `g167` | Škoda Octavia IV Liftback (2020) | DPCA · 1.5 TSI ACT · 150 HP (+4) | 3B | — |
+| `g168` | Škoda Octavia IV RS (2020) | DNPA · 2.0 TSI · 245 HP (+2) | 3B | — |
+| `g169` | Škoda Octavia IV RS Combi (2020) | DNPA · 2.0 TSI · 245 HP (+2) | 3B | — |
+| `g170` | Škoda Octavia IV RS „Hockenheim” (2021) | DNPA · 2.0 TSI · 245 HP (+2) | 3B | karışık malzeme adları düğüm adından |
+| `g171` | Škoda Octavia IV FL (2025) | DXDC · 1.5 TSI mHEV · 150 HP (+3) | 3B | — |
+| `g172` | Škoda Fabia I (2000) | AUA · 1.4 16V · 75 HP (+4) | 3B | teker takıldı |
+| `g173` | Škoda Fabia I Combi (2001) | AUA · 1.4 16V · 75 HP (+3) | 3B | teker takıldı, renkler |
+| `g174` | Škoda Fabia I Sedan (2002) | AUB · 1.4 16V · 100 HP (+3) | 3B | teker takıldı, ön uç tamamlandı |
+| `g175` | Škoda Fabia II FL Combi (2011) | CBZB · 1.2 TSI · 105 HP (+3) | 3B | reklam plakası silindi, siyahlar |
+| `g176` | Škoda Fabia III FL Combi (2019) | CHZC · 1.0 TSI · 110 HP (+2) | 3B | — |
+| `g177` | Škoda Fabia III Combi ScoutLine (2019) | CHZB · 1.0 TSI · 95 HP (+1) | 3B | — |
+| `g178` | Škoda Fabia IV Style (2021) | DLAA · 1.0 TSI · 110 HP (+3) | 3B | yön ve bozuk normaller |
+| `g179` | Škoda Fabia IV Monte Carlo (2025) | DLAB · 1.0 TSI · 116 HP (+2) | 3B | — |
+| `g180` | Škoda Praktik (2011) | CBZA · 1.2 TSI · 86 HP (+2) | 3B | reklam plakası silindi, siyahlar |
+| `g181` | Škoda Scala (2019) | DADA · 1.5 TSI ACT · 150 HP (+3) | 3B | — |
+| `g182` | Škoda Superb I (2002) | AWT · 1.8T 20V · 150 HP (+4) | 3B | camlar lambadan ayrıldı, yabancı plaka kapatıldı |
+| `g183` | Škoda Superb II FL (2013) | CFGB · 2.0 TDI CR · 170 HP (+4) | 3B | — |
+| `g184` | Škoda Superb III Combi (2017) | DFCA · 2.0 TDI · 190 HP (+4) | 3B | — |
+| `g185` | Škoda Superb IV Combi (2024) | DXDC · 1.5 TSI mHEV · 150 HP (+5) | 3B | — |
+| `g186` | VW Typ 38 „Ön Seri” (1938) | Typ 60 · 1.0 Boxer (hava soğutmalı) · 24 HP | 3B | havadaki siyah yazı silindi |
+| `g187` | VW Typ 166 „Schwimmwagen” (1942) | Typ 1 · 1.1 Boxer (hava soğutmalı) · 25 HP | 3B | reklam plakası silindi, siyahlar |
+| `g188` | VW Käfer 1200 Export (1963) | D · 1.2 Boxer (hava soğutmalı) · 34 HP | 3B | — |
+| `g189` | VW 1500 Notchback (1963) | K · 1.5 Boxer (hava soğutmalı) · 45 HP (+1) | 3B | reklam plakası silindi, siyahlar |
+| `g190` | VW 1600 TL Fastback (1966) | T · 1.6 Boxer (hava soğutmalı) · 54 HP (+1) | 3B | reklam plakası silindi, siyahlar |
+| `g191` | VW 1600 L Limousine (1966) | T · 1.6 Boxer (hava soğutmalı) · 54 HP (+1) | 3B | reklam plakası silindi, siyahlar |
+| `g192` | VW 1600 L Variant (1967) | T · 1.6 Boxer (hava soğutmalı) · 54 HP (+1) | 3B | reklam plakası silindi, siyahlar |
+| `g193` | VW Meyers Manx (1967) | H · 1.5 Boxer (hava soğutmalı) · 44 HP (+2) | 3B | reklam plakası silindi, siyahlar |
+| `g194` | Škoda Buggy 736 (1974) | 736 · 1.1 R4 · 45 HP | 3B | — |
+| `g195` | VW K 70 (1971) | K70L · 1.6 L · 90 HP (+2) | 3B | reklam plakası silindi, siyahlar |
+| `g196` | VW Derby LS (1977) | HC · 1.3 LS · 60 HP (+2) | 3B | reklam plakası silindi, siyahlar |
+| `g197` | VW Scirocco I (1976) | FR · 1.6 · 85 HP (+3) | 3B | reklam plakası silindi, siyahlar |
+| `g198` | VW Scirocco II (1984) | JH · 1.8 · 90 HP (+3) | 3B | reklam plakası silindi, siyahlar |
+| `g199` | VW Scirocco III 2.0 TSI (2008) | CAWB · 2.0 TSI · 200 HP | 3B | — |
+| `g200` | VW Golf III 5 Kapı (1993) | ABS · 1.8 · 90 HP (+3) | 3B | paketten ayrıldı |
+| `g201` | VW Golf III Variant (1994) | ABS · 1.8 · 90 HP (+3) | 3B | paketten ayrıldı |
+| `g202` | VW Golf Plus (2011) | CAXA · 1.4 TSI · 122 HP (+3) | 2B | — |
+| `g203` | VW Polo IV 3 Kapı (2002) | BBY · 1.4 16V · 75 HP (+3) | 3B | paketten ayrıldı |
+| `g204` | VW Polo IV 5 Kapı (2002) | BBY · 1.4 16V · 75 HP (+3) | 3B | paketten ayrıldı |
+| `g205` | VW Arteon R-Line (2022) | DNFE · 2.0 TSI 4Motion · 280 HP (+4) | 3B | plaka yeri |
+| `g206` | VW Arteon (2021) | DKZA · 2.0 TSI · 190 HP (+3) | 3B | plaka yeri |
+| `g207` | VW Tiguan Allspace R-Line (2023) | DKZA · 2.0 TSI 4Motion · 190 HP (+3) | 3B | köşe rengi parçalara ayrıldı |
+| `g208` | VW Touareg II (2013) | CRCA · 3.0 V6 TDI 4Motion · 245 HP (+3) | 2B | direksiyon modelde yok |
+| `g209` | VW Touran I GP2 (2011) | CAVC · 1.4 TSI Twincharger · 140 HP (+3) | 3B | reklam plakası silindi, siyahlar |
+| `g210` | VW Touran I FL (2008) | BMY · 1.4 TSI Twincharger · 140 HP (+3) | 3B | savrulan logolar onarıldı |
+| `g211` | VW W12 Syncro (1997) | W12S · 5.6 W12 Syncro · 420 HP | 3B | — |
+| `g212` | VW W12 Concept (1998) | W12C · 5.6 W12 · 420 HP | 3B | — |
+| `g213` | VW W12 Nardò (2001) | W12N · 6.0 W12 Nardò · 600 HP | 3B | — |
+| `g214` | VW XL Sport (2014) | SL1199 · 1.2 V2 (Ducati Superleggera) · 200 HP | 3B | V2 motor sesi |
+| `g215` | VW XL Sport „Paris” (2014) | SL1199 · 1.2 V2 (Ducati Superleggera) · 200 HP | 3B | — |
+| `g216` | VW GTI Roadster VGT Gr.3 (2014) | EA390TT · 3.0 VR6 Biturbo · 503 HP | 2B | — |
+| `g217` | VW GTI Roadster Vision GT (2014) | EA390TT · 3.0 VR6 Biturbo · 503 HP | 2B | — |
+| `g218` | VW Beetle GRC (2015) | GRC · 2.0 TSI GRC · 553 HP | 3B | — |
+| `g219` | VW Passat V8 Star (2002) | V8STAR · 5.7 V8 · 490 HP | 2B | teker + cam + lamba bileşenden |
+| `g220` | VW T1 Samba (1951) | 1100 · 1.1 Boxer (hava soğutmalı) · 25 HP (+3) | 3B | direksiyon dönmez (gövdeye kaynaşık) |
+| `g221` | VW T1 Kastenwagen (1955) | A · 1.2 Boxer (hava soğutmalı) · 30 HP (+2) | 2B | cam çıkartmaları silindi |
+| `g222` | VW T1 Deluxe „Safari” (1965) | H · 1.5 Boxer (hava soğutmalı) · 44 HP (+2) | 3B | açık kapılar kapatıldı, yabancı plaka silindi |
+| `g223` | VW T1 Kombi (1963) | D · 1.2 Boxer (hava soğutmalı) · 34 HP (+1) | 3B | eksik arka cam eklendi |
+| `g224` | VW T2 Kombi (1972) | AD · 1.6 Boxer (hava soğutmalı) · 50 HP (+2) | 3B | malzeme onarımı |
+| `g225` | VW T2 Campervan (1974) | AD · 1.6 Boxer (hava soğutmalı) · 50 HP (+2) | 2B | camlar atlastan ayrıldı, yabancı plaka |
+| `g226` | VW T3 Caravelle (1984) | DG · 1.9 Boxer (su soğutmalı) · 78 HP (+3) | 2B | — |
+| `g227` | VW T4 Multivan (1996) | ACU · 2.5 R5 · 110 HP (+3) | 2B | — |
+| `g228` | VW T5 Caravelle (2005) | AXD · 2.5 TDI · 130 HP (+4) | 3B | yabancı plaka boşaltıldı |
+| `g229` | VW T6 Kastenwagen (2017) | CXHA · 2.0 TDI · 150 HP (+3) | 3B | — |
+| `g230` | VW T6.1 Kastenwagen (2020) | DNAC · 2.0 TDI · 150 HP (+2) | 3B | — |
+| `g231` | VW T6.1 Uzun Kastenwagen (2021) | DNAB · 2.0 TDI · 110 HP (+1) | 3B | kaput geri geldi |
+| `g232` | VW Caddy II Pickup (1997) | AEE · 1.6 · 75 HP (+1) | 3B | reklam plakası silindi, siyahlar |
+| `g233` | VW Caddy III (2008) | BLS · 1.9 TDI PD · 105 HP (+2) | 3B | ön teker yüksekliği, farlar |
+| `g234` | VW Caddy IV Kastenwagen (2017) | DFSD · 2.0 TDI · 102 HP (+2) | 2B | sağ ayna |
+| `g235` | VW Crafter Kastenwagen (2017) | DAUA · 2.0 TDI · 140 HP (+2) | 2B | tek malzeme bileşenlere ayrıldı |
+| `g236` | VW Crafter Minibüs (2019) | DAWA · 2.0 BiTDI · 177 HP (+1) | 3B | turuncu cam katmanı silindi |
+| `g237` | VW Delivery 9.150 (2011) | ISBE4 · 3.8 R4 dizel (Cummins) · 150 HP | 2B | — |
+| `g238` | VW Constellation 24.280 (2013) | D0836 · 6.9 R6 dizel (MAN D08) · 280 HP | 3B | üçüncü aks döner |
 
 ## Yükleme ve bellek
 
